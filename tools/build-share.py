@@ -4,7 +4,7 @@
 index.html on its own only *points* at css/, js/, fonts/ and assets/, so a
 lone copy shows bare text. This writes share/GS-Varsha-Portfolio.html with
 every stylesheet, script, the PP Fragment font and the project images inlined.
-(DM Sans and the greeting's Tamil/Devanagari still load from Google Fonts.)
+(Manrope and the greeting's Tamil/Devanagari still load from Google Fonts.)
 
 Run from this folder after any change:  python3 tools/build-share.py
 """

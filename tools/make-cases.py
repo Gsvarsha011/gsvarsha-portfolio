@@ -128,7 +128,7 @@ def split(heading, text=""):
 
 def caption_lines(fig, width):
     """About how many lines a figure's caption takes in a column this wide
-    (14px DM Sans runs about 7.2px a character)."""
+    (14px Manrope runs about 7.2px a character)."""
     m = re.search(r"<figcaption>(.*?)</figcaption>", fig, re.S)
     if not m:
         return 0
@@ -713,6 +713,7 @@ PROJECTS.append(dict(
             ]),
         ]),
         ("phone", "On a phone", "The same story on a small screen", lambda P=P: [
+            prose("On a phone the sections stack in the same order, each still saying one thing. The comparison cards stack too, so they read top to bottom."),
             phones([(CS + "phone-hero.webp", 1170, 2532, "Craft on a phone: the opening, with the headline, two buttons and a render"),
                     (CS + "phone-run.webp", 1170, 2532, "Craft on a phone: Describe the outcome, with the brief card and the plan"),
                     (CS + "phone-why.webp", 1170, 2532, "Craft on a phone: Why use Craft, with the comparison cards stacked"),
@@ -770,6 +771,7 @@ PROJECTS.append(dict(
                  "The order the page explains itself in"),
         ]),
         ("direction", "The direction", "Four things the page had to do", lambda P=P: [
+            prose("Before drawing any screens, I set four rules from the research. Every section had to pass them."),
             aims(["Value first, before any mention of AI",
                   "The product in use from the first screen",
                   "The problem, how it works, then what you do with it",
@@ -922,6 +924,7 @@ PROJECTS.append(dict(
                    "STR checklist", n=3),
         ]),
         ("phone", "On a phone", "The same page on a small screen", lambda P=P: [
+            prose("On a phone the page keeps the same four steps in the same order. The stages become stacked cards, and the three actions sit right under the headline."),
             mockups([(FP + "hero.webp", 758, 1530, "Flex Academy on a phone: the headline, three pictures and the three actions"),
                      (FP + "problem.webp", 758, 1530, "On a phone: Build a business that doesn't depend on you, with the load-on-you meter"),
                      (FP + "machine.webp", 758, 1530, "On a phone: The Machine's four stages as stacked cards, with Source open"),
@@ -955,7 +958,8 @@ PROJECTS.sort(key=lambda p: ORDER.index(p["slug"]))
 with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
     INDEX = f.read()
 a = INDEX.index('    <footer class="foot"')
-b = INDEX.index("</dialog>", a) + len("</dialog>")
+# the footer, the game and the pins map
+b = INDEX.index("</dialog>", INDEX.index('<dialog class="pins"', a)) + len("</dialog>")
 FOOTER = INDEX[a:b].replace('href="#about"', 'href="../index.html#about"')
 
 HEAD = '''<!doctype html>
@@ -970,7 +974,7 @@ HEAD = '''<!doctype html>
   <link rel="preload" href="../fonts/PPFragment-GlareRegular.otf" as="font" type="font/otf" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/projects.css">
   <link rel="stylesheet" href="../css/case.css">
@@ -1056,7 +1060,7 @@ def page(p, i):
         contact = f'''
       <dialog class="keycard keycard--contact" aria-labelledby="contact-title" data-contact tabindex="-1">
         <button class="keycard__close" type="button" aria-label="Close" data-contact-close><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-        <span class="keycard__lock" aria-hidden="true">{mail}</span>
+        <p class="keycard__kind">Get in touch</p>
         <h2 class="keycard__title" id="contact-title">There's more to {e(name)}.</h2>
         <p class="keycard__line">I'm happy to walk you through the rest.</p>
         <div class="keycard__actions">
@@ -1066,24 +1070,19 @@ def page(p, i):
         <p class="keycard__address" data-email-plain></p>
       </dialog>'''
 
-    # More projects: every other project as a card, in home-page order,
-    # each with its home-card picture. Spatial Key has no case study, so its
-    # card sits under frosted glass with a lock and leads to Connect below
-    lock = ('<svg viewBox="0 0 256 256" fill="currentColor" focusable="false"><path class="more__shackle" d="M80,80V56a48,48,0,0,1,96,0V80H160V56a32,32,0,0,0-64,0V80Z"/>'
-            '<path d="M48,80H208a16,16,0,0,1,16,16V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V96A16,16,0,0,1,48,80Z"/></svg>')
-
-    def more_card(q):
-        t_src, t_w, t_h = THUMBS[q["slug"]]
-        return (f'<li><a class="more__card" href="{q["slug"]}.html">'
-                f'<span class="more__pic">{img(t_src, t_w, t_h, "", cls="")}</span>'
-                f'<span class="more__text"><span class="more__name">{e(q["name"])}</span><span class="more__kind">{e(KINDS[q["slug"]])}</span></span></a></li>')
+    # Next project: the one after this in home-page order, round to the
+    # first; Spatial Key has no case study, so it's skipped
+    order = [s for s in KINDS]
+    nslug = order[(order.index(p["slug"]) + 1) % len(order)]
     by_slug = {q["slug"]: q for q in PROJECTS}
-    others = [more_card(by_slug[s]) for s in KINDS if s != p["slug"]]
-    others.append(f'<li><a class="more__card more__card--locked" href="#contact" aria-label="Spatial Key is a private project. Connect to have a look">'
-                  f'<span class="more__pic">{img("../assets/projects/spatial-key-thumb.webp", 1672, 941, "", cls="")}'
-                  f'<span class="more__seal" aria-hidden="true"><span class="more__lock">{lock}</span></span></span>'
-                  f'<span class="more__text"><span class="more__name">Spatial Key</span><span class="more__kind">Private project</span></span></a></li>')
-    more = "".join(others)
+    arrow_r = ('<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg>')
+    nxt = (f'<nav class="next" aria-label="Next project">\n'
+           f'        <a class="next__link" href="{nslug}.html">\n'
+           f'          <span class="next__label">Next project</span>\n'
+           f'          <span class="next__name">{e(by_slug[nslug]["name"])}{arrow_r}</span>\n'
+           f'          <span class="next__kind">{e(KINDS[nslug])}</span>\n'
+           f'        </a>\n'
+           f'      </nav>')
 
     folder = ('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">'
               '<path d="M1.8 4.2c0-.7.5-1.2 1.2-1.2h3.3l1.5 1.7H13c.7 0 1.2.5 1.2 1.2v6.4c0 .7-.5 1.2-1.2 1.2H3c-.7 0-1.2-.5-1.2-1.2z"/></svg>')
@@ -1120,10 +1119,7 @@ def page(p, i):
 {"".join(secs)}
       </div>
       </div>
-      <nav class="more" aria-labelledby="more-h" data-reveal>
-        <h2 class="tag more__title" id="more-h">More projects</h2>
-        <ul class="more__list">{more}</ul>
-      </nav>{contact}
+      {nxt}{contact}
     </article>
     </div>
   </main>

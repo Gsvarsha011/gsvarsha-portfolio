@@ -50,11 +50,46 @@ const initCase = () => {
     addEventListener("resize", stick);
     stick();
 
+    // phones: the contents float at the foot of the screen, in reach of a
+    // thumb (css/case.css). They show only while the story is on screen:
+    // not over the cover, and gone again before More projects and the footer
+    const phoneBar = matchMedia("(max-width: 680px)");
+    const story = toc.closest(".cs-body") || toc.parentElement;
+    const showBar = () => {
+      if (!phoneBar.matches) return toc.removeAttribute("data-shown");
+      const r = story.getBoundingClientRect();
+      toc.toggleAttribute("data-shown", r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.85);
+    };
+    addEventListener("scroll", showBar, { passive: true });
+    addEventListener("resize", showBar);
+    phoneBar.addEventListener("change", showBar);
+    showBar();
+
+    // phones: a soft slab rests under the current link and slides to the
+    // next one, like the slab in the header's links (css/case.css)
+    const slab = document.createElement("span");
+    slab.className = "toc__slab";
+    slab.setAttribute("aria-hidden", "true");
+    if (list) list.prepend(slab);
+    const moveSlab = (on, instant) => {
+      if (!on || !list) return;
+      if (instant) slab.style.transition = "none";
+      slab.style.setProperty("--x", `${on.offsetLeft}px`);
+      slab.style.setProperty("--w", `${on.offsetWidth}px`);
+      slab.toggleAttribute("data-on", true);
+      if (instant) requestAnimationFrame(() => requestAnimationFrame(() => (slab.style.transition = "")));
+    };
+    addEventListener("resize", () => moveSlab(toc.querySelector('a[aria-current="location"]'), true));
+    phoneBar.addEventListener("change", () => moveSlab(toc.querySelector('a[aria-current="location"]'), true));
+    let first = true;
+
     const mark = (id) => {
       const on = byId.get(id);
       if (!on || on.getAttribute("aria-current") === "location") return;
       links.forEach((a) => a.removeAttribute("aria-current"));
       on.setAttribute("aria-current", "location");
+      moveSlab(on, first);
+      first = false;
       // in the bar (tablets, phones), keep the current link in view
       if (list && list.scrollWidth > list.clientWidth + 1) {
         const left = on.offsetLeft - (list.clientWidth - on.offsetWidth) / 2;
@@ -70,7 +105,6 @@ const initCase = () => {
       e.preventDefault();
       const id = decodeURIComponent(a.hash.slice(1));
       softJump(() => document.getElementById(id).scrollIntoView({ behavior: "instant" }));
-      history.replaceState(null, "", a.hash);
       mark(id);
       clearTimeout(held);
       held = setTimeout(release, 1200);

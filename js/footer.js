@@ -1,7 +1,7 @@
 // The footer panel: the hero's own paper (same gradient, same moving grain,
 // js/shaders.js), swept along where the cursor moves so the colours blend
 // like paint, and you, meditating on a cushion (buildMeditator in
-// js/scene.js). The character is still; hover, focus or tap it and its eyes
+// js/scene.js), with "Where are you visiting from?" beside you (js/pins.js). The character is still; hover, focus or tap it and its eyes
 // open and a small note appears, with a link back to the About page. The
 // paper draws only while the panel is on screen; the character only when
 // something changes. Reduced motion: no swoosh. Without WebGL the panel keeps its CSS
@@ -9,8 +9,11 @@
 import * as THREE from "three";
 import { PAPER_GLSL } from "./shaders.js";
 import { buildMeditator } from "./scene.js";
+import { initPins } from "./pins.js";
 
 export function initFooter() {
+  // pins on a map: where visitors have come from (js/pins.js)
+  initPins();
   const panel = document.querySelector("[data-drop]");
   const paperCanvas = document.querySelector("[data-foot-paper]");
   const meCanvas = document.querySelector("[data-me]");
@@ -210,7 +213,9 @@ export function initFooter() {
     closeTimer = setTimeout(() => say(false), 260);
   };
   spot.addEventListener("pointerenter", (e) => e.pointerType !== "touch" && say(true));
-  spot.addEventListener("pointerleave", (e) => e.pointerType !== "touch" && !spot.contains(document.activeElement) && later());
+  // leaving with the mouse always closes it, even after a click left the
+  // button focused; only keyboard focus (tabbed in) keeps it open
+  spot.addEventListener("pointerleave", (e) => e.pointerType !== "touch" && !spot.querySelector(":focus-visible") && later());
   // (a tap focuses the button first, which already opens the note, so the
   // click that follows must not close it again)
   let openedAt = 0;

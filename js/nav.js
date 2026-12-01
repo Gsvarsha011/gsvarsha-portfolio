@@ -135,10 +135,18 @@
         if (target.id === "contact") scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
         else target.scrollIntoView({ behavior: "instant", block: "start" });
       });
-      history.replaceState(null, "", a.getAttribute("href"));
     })
   );
   addEventListener("resize", () => moveTo(current));
+
+  // no #section in the address bar: links here jump without writing one,
+  // and one the page arrives with (index.html#work from a case study, a
+  // shared link) is tidied away once the page has used it to jump there
+  if (location.hash) {
+    const clean = () => history.replaceState(history.state, "", location.pathname + location.search);
+    if (document.readyState === "complete") setTimeout(clean, 120);
+    else addEventListener("load", () => setTimeout(clean, 120), { once: true });
+  }
   // a case study has no sections to watch, so the slab rests under Work from
   // the first frame, already in place (this script holds the first paint
   // there); arriving back at the projects it starts there too

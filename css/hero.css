@@ -202,13 +202,26 @@
   transform: rotate(45deg);
 }
 
+/* the one-liner: as wide as its words, on two lines */
+.motion .intro--short {
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--inset) - 40px);
+  padding: 11px 18px 12px;
+  font-family: var(--text);
+  font-weight: 400;
+  font-size: var(--t-lead);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
 /* "heyy!": beside your head, tail pointing left to it */
 .motion .bubble--hey {
-  padding: 9px 18px 11px;
+  padding: 9px 16px 10px;
   border-radius: 18px;
-  font-family: var(--display);
-  font-size: var(--t-h3);
-  line-height: 1;
+  font-family: var(--text);
+  font-weight: 400;
+  font-size: var(--t-lead);
+  line-height: 1.2;
   white-space: nowrap;
   translate: var(--bx, 0px) calc(var(--by, 0px) - 50%);
   transform-origin: -10px 50%;
@@ -233,9 +246,9 @@
     --name-size: min(19vw, 12svh);
     --type-y: 25%;
     /* PRODUCT DESIGNER fits the width, and sits high enough that the
-       introduction has room between it and your head */
+       one-liner has room between it and your head, without a gap */
     --roles-size: min(var(--t-h1), 7.6vw);
-    --roles-y: 15%;
+    --roles-y: 24%;
   }
   /* when the browser's address bar slides away the screen grows taller than
      100svh: the frame reaches down into that room (hidden under the bar
@@ -255,6 +268,8 @@
   }
   /* centred under where the name was */
   .roles { justify-self: center; align-items: center; text-align: center; white-space: nowrap; }
+  .motion .intro--short { width: max-content; font-size: 15px; padding: 10px 15px 11px; border-radius: 18px 18px 18px 6px; }
+  .motion .bubble--hey { font-size: 15px; padding: 8px 14px 9px; }
   .intro {
     max-width: 34ch;
     margin-bottom: 0;

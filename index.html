@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>G S Varsha — Product Designer &amp; UX Designer</title>
+  <title>G S Varsha — Product Designer &amp; UI UX Designer</title>
   <meta name="description" content="Portfolio of G S Varsha, product designer and UX designer.">
   <meta name="theme-color" content="#F3EFE7">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23F3EFE7'/%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23B66A4B'/%3E%3C/svg%3E">
@@ -11,7 +11,7 @@
   <link rel="preload" href="fonts/PPFragment-GlareRegular.otf" as="font" type="font/otf" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/projects.css">
@@ -56,6 +56,7 @@
   <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":"a[href*='work/'], a[href*='index.html']"},"eagerness":"moderate"}]}</script>
   <script defer src="js/bundle.js"></script>
   <script defer src="js/nav.js"></script>
+  <script defer src="js/scenes.js"></script>
   <script defer src="js/projects.js"></script>
   <script defer src="js/outro.js"></script>
   <script defer src="js/rally-core.js"></script>
@@ -67,8 +68,8 @@
   <a class="skip" href="#work">Skip to work</a>
 
   <!-- Header, always on top: the name on the left, the links on the right
-       in a small paper tab (a sand slab slides under the one you point at),
-       over a soft blur that fades out downward. -->
+       in a small, fully rounded paper pill (a sand slab rests under the
+       current section), over a soft blur that fades out downward. -->
   <!-- the header's soft blur sits outside it: the header keeps its own view transition, and that would stop the blur seeing the page -->
   <div class="dock__blur" aria-hidden="true" data-dock-blur><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <header class="dock" data-dock>
@@ -106,7 +107,7 @@
   <main id="top">
     <!-- Hero. The pin holds still for the scroll sequence (js/hero.js):
          1  the name, above a little desk scene (js/scene.js)
-         2  the name rolls out; the roles and introduction roll in
+         2  the name rolls out; the roles and a one-liner roll in
          3  the camera swings over your shoulder into the laptop as it opens
          4  the screen shows the projects carousel; the real carousel
             (#work, below) fades in exactly over it and takes over.
@@ -143,83 +144,135 @@
         <div class="hero__identity" data-identity>
           <p class="roles">
             <span class="mask roles__line"><span class="roles__text" data-role>Product Designer</span></span>
-            <span class="mask roles__line roles__line--2"><span class="roles__text" data-role>UX Designer</span></span>
+            <span class="mask roles__line roles__line--2"><span class="roles__text" data-role>UI UX Designer</span></span>
           </p>
           <!-- In the scroll sequence these are speech bubbles from your head
                (placed every frame by js/hero.js): "heyy!" while your name is
-               up, the introduction with the roles. On the still page the
-               introduction is a plain paragraph beside the roles. -->
-          <p class="intro bubble" data-intro><span class="bubble__text">I’ve always been curious about how things work and how they could work better. I love asking questions, exploring ideas, and turning little observations into things people can actually use.</span></p>
+               up, then the one-liner with the roles. On the still page the
+               one-liner is a plain line beside the roles. -->
+          <p class="intro intro--short bubble" data-intro><span class="bubble__text">Probably tweaking the<br> padding right now.</span></p>
           <p class="bubble bubble--hey" aria-hidden="true" data-hey><span class="bubble__text">heyy!</span></p>
         </div>
 
       </div>
     </section>
 
-    <!-- Projects: a carousel driven by the page's own scroll (js/projects.js).
-         The section is tall and its stage sticks inside it; scrolling moves
-         the projects sideways, one at a time, resting on each. The current
-         one is large and tilted in the middle; its neighbours wait, small and
-         blurred, on either side. The list on the right names all five and
-         jumps to any of them. Phones and reduced motion get a swipeable
-         row instead. Every word comes from the case studies. -->
+    <!-- Projects (js/projects.js, css/projects.css): a vertical stack that
+         the page's own scroll moves through. The project in focus is one
+         large box in the middle playing a short reel of its screens; the
+         ones before and after it wait as slim boxes above and below with
+         just their name. The first view has only the box and the one below.
+         The large box sits in the middle of the screen with the project's
+         name on it; click it to open the case study, click a slim one to
+         move to it. (The words in .work__info are kept, hidden, for an
+         earlier layout.) Reduced motion: a plain list. Each reel is data-reel: its shot list in REELS, js/projects.js. -->
     <section class="work" id="work" aria-labelledby="work-heading" tabindex="-1" data-work>
       <div class="work__stage">
-        <header class="work__top">
-          <h2 class="work__heading" id="work-heading">A few ideas, out in the world.</h2>
-        </header>
-
-        <!-- The projects travel through a curved field of focus as you scroll
-             (js/projects.js): each card's place, size, tilt, blur and
-             opacity come from its distance to the middle. Each card: a header
-             line (name, kind) and one large screen; the one in focus links to
-             its case study. -->
-        <ol class="work__cards" role="list">
-          <li class="card3" data-card>
-            <p class="card3__head" aria-hidden="true"><span class="card3__name">SpatialLite</span><span class="card3__kind">Product design · PropTech</span></p>
-            <a class="card3__body card3--spatiallite" data-case="spatiallite" aria-label="SpatialLite: explore the case study">
-              <span class="card3__shot"><img src="assets/projects/spatiallite-thumb.webp" alt="SpatialLite on a laptop and a phone: a community master plan with its phases marked, and a building's floor plan" width="1672" height="941" decoding="async"></span>
-              <span class="card3__cta">Explore case study <span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z"/></svg></span></span>
-            </a>
-          </li>
-          <li class="card3" data-card>
-            <p class="card3__head" aria-hidden="true"><span class="card3__name">Spacture AI</span><span class="card3__kind">Website redesign · AI</span></p>
-            <a class="card3__body card3--spacture" data-case="spacture" aria-label="Spacture AI: explore the case study">
-              <span class="card3__shot"><img src="assets/projects/spacture-thumb.webp" alt="Redesigned Spacture AI homepage on a laptop: Know Sooner. Respond Faster., beside a camera lens" width="1536" height="1024" decoding="async" loading="lazy"></span>
-              <span class="card3__cta">Explore case study <span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z"/></svg></span></span>
-            </a>
-          </li>
-          <li class="card3" data-card>
-            <p class="card3__head" aria-hidden="true"><span class="card3__name">Craft</span><span class="card3__kind">Website design &amp; implementation</span></p>
-            <a class="card3__body card3--craft" data-case="craft" aria-label="Craft: explore the case study">
-              <span class="card3__shot"><img src="assets/projects/craft-thumb.webp" alt="Craft homepage: Creative Studio for AEC Workflows, with a sketch-to-render comparison and a tower render" width="1672" height="941" decoding="async" loading="lazy"></span>
-              <span class="card3__cta">Explore case study <span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z"/></svg></span></span>
-            </a>
-          </li>
-          <li class="card3" data-card>
-            <p class="card3__head" aria-hidden="true"><span class="card3__name">Flex Academy</span><span class="card3__kind">Website design</span></p>
-            <a class="card3__body card3--flex" data-case="flex" aria-label="Flex Academy: explore the case study">
-              <span class="card3__shot"><img src="assets/projects/flex-thumb.webp" alt="Flex Academy on a laptop and a phone: We teach you how to build The Machine, and Your next 10 units shouldn’t feel like your first" width="1536" height="1024" decoding="async" loading="lazy"></span>
-              <span class="card3__cta">Explore case study <span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M198,64V168a6,6,0,0,1-12,0V78.48L68.24,196.24a6,6,0,0,1-8.48-8.48L177.52,70H88a6,6,0,0,1,0-12H192A6,6,0,0,1,198,64Z"/></svg></span></span>
-            </a>
-          </li>
-          <!-- Spatial Key: no case study, it stays private. Its picture sits
-               under a pane of frosted glass with a lock in the middle, and
-               the card leads to Contact. -->
-          <li class="card3" data-card>
-            <p class="card3__head" aria-hidden="true"><span class="card3__name">Spatial Key</span><span class="card3__kind">Private project</span></p>
-            <a class="card3__body card3--locked" href="#contact" data-locked aria-label="Spatial Key is a private project. Connect to have a look">
-              <span class="card3__shot"><img src="assets/projects/spatial-key-thumb.webp" alt="" width="1672" height="941" decoding="async" loading="lazy"></span>
-              <span class="card3__seal" aria-hidden="true">
-                <span class="card3__lock"><svg viewBox="0 0 256 256" fill="currentColor" focusable="false"><path class="card3__shackle" d="M80,80V56a48,48,0,0,1,96,0V80H160V56a32,32,0,0,0-64,0V80Z"/><path d="M48,80H208a16,16,0,0,1,16,16V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V96A16,16,0,0,1,48,80Z"/></svg></span>
-                <span class="card3__ask">Connect to have a look?</span>
+        <h2 class="work__heading" id="work-heading">Selected work</h2>
+        <div class="work__info" data-infos>
+          <article class="pinfo" data-info data-current>
+            <p class="pinfo__kind"><span class="pinfo__num">01</span>Product design · PropTech</p>
+            <h3 class="pinfo__name">SpatialLite</h3>
+            <p class="pinfo__line">Helping home buyers go from a city map to a single home, without getting lost</p>
+            <a class="pbtn" data-case="spatiallite" tabindex="-1" aria-hidden="true"><span class="pbtn__icon"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span><span class="pbtn__text">View case study</span></a>
+          </article>
+          <article class="pinfo" data-info>
+            <p class="pinfo__kind"><span class="pinfo__num">02</span>Website redesign · AI</p>
+            <h3 class="pinfo__name">Spacture AI</h3>
+            <p class="pinfo__line">Redesigning a security AI website so a store owner gets it in one scroll</p>
+            <a class="pbtn" data-case="spacture" tabindex="-1" aria-hidden="true"><span class="pbtn__icon"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span><span class="pbtn__text">View case study</span></a>
+          </article>
+          <article class="pinfo" data-info>
+            <p class="pinfo__kind"><span class="pinfo__num">03</span>Website design &amp; implementation</p>
+            <h3 class="pinfo__name">Craft</h3>
+            <p class="pinfo__line">Designing and building the website for an AI studio for architects</p>
+            <a class="pbtn" data-case="craft" tabindex="-1" aria-hidden="true"><span class="pbtn__icon"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span><span class="pbtn__text">View case study</span></a>
+          </article>
+          <article class="pinfo" data-info>
+            <p class="pinfo__kind"><span class="pinfo__num">04</span>Website design</p>
+            <h3 class="pinfo__name">Flex Academy</h3>
+            <p class="pinfo__line">A landing page for short-term rental operators who’ve outgrown doing everything themselves</p>
+            <a class="pbtn" data-case="flex" tabindex="-1" aria-hidden="true"><span class="pbtn__icon"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span><span class="pbtn__text">View case study</span></a>
+          </article>
+          <article class="pinfo" data-info>
+            <p class="pinfo__kind"><span class="pinfo__num">05</span>Private project</p>
+            <h3 class="pinfo__name">Spatial Key</h3>
+            <p class="pinfo__line">It stays private, but I’m happy to walk you through it</p>
+            <a class="pbtn" href="#contact" data-locked tabindex="-1" aria-hidden="true"><span class="pbtn__icon"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span><span class="pbtn__text">Ask for a look</span></a>
+          </article>
+        </div>
+        <div class="work__lane" aria-hidden="true" data-lane></div>
+        <ol class="work__stack" role="list" data-stack>
+          <li class="slot" data-slot>
+            <a class="slot__card" data-case="spatiallite" aria-label="SpatialLite: view the case study">
+              <span class="slot__media" data-film="spatiallite">
+                <img class="slot__shot is-on" src="assets/projects/spatiallite-thumb.webp" alt="SpatialLite on a laptop and a phone: a community master plan with its phases marked, and a building's floor plan" width="1672" height="941" decoding="async">
               </span>
+              <span class="slot__peek" aria-hidden="true">
+                <span class="slot__peek-text"><span class="slot__peek-name">SpatialLite</span><span class="slot__peek-kind">Product design · PropTech</span></span>
+                <span class="slot__peek-pic"><img src="assets/projects/spatiallite-thumb.webp" alt="" width="1672" height="941" decoding="async" loading="lazy"></span>
+              </span>
+              <span class="slot__label" aria-hidden="true"><span class="slot__label-name">SpatialLite</span><span class="slot__label-kind">Product design · PropTech</span></span>
+              <span class="slot__go" aria-hidden="true"><span class="slot__go-text">View project</span><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span>
+            </a>
+          </li>
+          <li class="slot" data-slot>
+            <a class="slot__card" data-case="spacture" aria-label="Spacture AI: view the case study">
+              <span class="slot__media" data-film="spacture-ai">
+                <img class="slot__shot is-on" src="assets/projects/spacture-thumb.webp" alt="Redesigned Spacture AI homepage on a laptop: Know Sooner. Respond Faster., beside a camera lens" width="1536" height="1024" decoding="async">
+              </span>
+              <span class="slot__peek" aria-hidden="true">
+                <span class="slot__peek-text"><span class="slot__peek-name">Spacture AI</span><span class="slot__peek-kind">Website redesign · AI</span></span>
+                <span class="slot__peek-pic"><img src="assets/projects/spacture-thumb.webp" alt="" width="1536" height="1024" decoding="async" loading="lazy"></span>
+              </span>
+              <span class="slot__label" aria-hidden="true"><span class="slot__label-name">Spacture AI</span><span class="slot__label-kind">Website redesign · AI</span></span>
+              <span class="slot__go" aria-hidden="true"><span class="slot__go-text">View project</span><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span>
+            </a>
+          </li>
+          <li class="slot" data-slot>
+            <a class="slot__card" data-case="craft" aria-label="Craft: view the case study">
+              <span class="slot__media" data-film="craft">
+                <img class="slot__shot is-on" src="assets/projects/craft-thumb.webp" alt="Craft homepage: Creative Studio for AEC Workflows, with a sketch-to-render comparison and a tower render" width="1672" height="941" decoding="async">
+              </span>
+              <span class="slot__peek" aria-hidden="true">
+                <span class="slot__peek-text"><span class="slot__peek-name">Craft</span><span class="slot__peek-kind">Website design &amp; implementation</span></span>
+                <span class="slot__peek-pic"><img src="assets/projects/craft-thumb.webp" alt="" width="1672" height="941" decoding="async" loading="lazy"></span>
+              </span>
+              <span class="slot__label" aria-hidden="true"><span class="slot__label-name">Craft</span><span class="slot__label-kind">Website design &amp; implementation</span></span>
+              <span class="slot__go" aria-hidden="true"><span class="slot__go-text">View project</span><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span>
+            </a>
+          </li>
+          <li class="slot" data-slot>
+            <a class="slot__card" data-case="flex" aria-label="Flex Academy: view the case study">
+              <span class="slot__media" data-film="flex-academy">
+                <img class="slot__shot is-on" src="assets/projects/flex-thumb.webp" alt="Flex Academy on a laptop and a phone: We teach you how to build The Machine, and Your next 10 units shouldn’t feel like your first" width="1536" height="1024" decoding="async">
+              </span>
+              <span class="slot__peek" aria-hidden="true">
+                <span class="slot__peek-text"><span class="slot__peek-name">Flex Academy</span><span class="slot__peek-kind">Website design</span></span>
+                <span class="slot__peek-pic"><img src="assets/projects/flex-thumb.webp" alt="" width="1536" height="1024" decoding="async" loading="lazy"></span>
+              </span>
+              <span class="slot__label" aria-hidden="true"><span class="slot__label-name">Flex Academy</span><span class="slot__label-kind">Website design</span></span>
+              <span class="slot__go" aria-hidden="true"><span class="slot__go-text">View project</span><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span>
+            </a>
+          </li>
+          <li class="slot slot--locked" data-slot>
+            <a class="slot__card" href="#contact" data-locked aria-label="Spatial Key is a private project. Connect to have a look">
+              <span class="slot__media" data-video="">
+                <img class="slot__shot is-on" src="assets/projects/spatial-key-thumb.webp" alt="" width="1672" height="941" decoding="async">
+                <span class="card3__seal" aria-hidden="true">
+                  <span class="card3__lock"><svg viewBox="0 0 256 256" fill="currentColor" focusable="false"><path class="card3__shackle" d="M80,80V56a48,48,0,0,1,96,0V80H160V56a32,32,0,0,0-64,0V80Z"/><path d="M48,80H208a16,16,0,0,1,16,16V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V96A16,16,0,0,1,48,80Z"/></svg></span>
+                  <span class="card3__ask">Connect to have a look?</span>
+                </span>
+              </span>
+              <span class="slot__peek" aria-hidden="true">
+                <span class="slot__peek-text"><span class="slot__peek-name">Spatial Key</span><span class="slot__peek-kind">Private project</span></span>
+                <span class="slot__peek-pic"><img src="assets/projects/spatial-key-thumb.webp" alt="" width="1672" height="941" decoding="async" loading="lazy"></span>
+              </span>
+              <span class="slot__label" aria-hidden="true"><span class="slot__label-name">Spatial Key</span><span class="slot__label-kind">Private project</span></span>
+              <span class="slot__go" aria-hidden="true"><span class="slot__go-text">View project</span><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span>
             </a>
           </li>
         </ol>
-        <!-- once the last project is in focus (data-end, js/projects.js):
-             a quiet hint that the page goes on below -->
-        <p class="work__hint" aria-hidden="true">Scroll down<svg class="work__hint-arrow" width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M212.24,100.24l-80,80a6,6,0,0,1-8.48,0l-80-80a6,6,0,0,1,8.48-8.48L128,167.51l75.76-75.75a6,6,0,0,1,8.48,8.48Z"/></svg></p>
       </div>
     </section>
 
@@ -260,10 +313,10 @@
       </div>
     </section>
 
-    <!-- Toolset: one sentence. When it comes into view, three cursors fly
-         in carrying the logos; as each arrives the words part to make room
-         and the logo drops in beside its name. It plays by itself, once
-         per visit (again on a reload), like a short film. Four lines,
+    <!-- Toolset: one sentence. When it comes into view its lines come out
+         of a blur one after another, then the words part and each logo
+         pops in beside its name. It plays by itself, once per visit
+         (again on a reload). Four lines,
          before and after: each line is a .kit__row
          (js/about.js, initKit). Logos: the apps' own icons, in
          assets/tools/. No JS or reduced motion: the logos are already in. -->
@@ -271,19 +324,6 @@
       <div class="kit__stage" data-kit-stage>
         <h2 class="visually-hidden" id="kit-title">My toolset</h2>
         <p class="kit__line" data-kit-line><span class="kit__row">I design in <span class="chip" data-chip><img src="assets/tools/figma.webp" alt="" width="512" height="512"></span>Figma and <span class="chip" data-chip><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="4.3" fill="#000"/><path fill="#fff" d="M7.6 5.2h8.8v4.4H12zM7.6 9.6H12l4.4 4.4H7.6zM7.6 14H12v4.4z"/></svg></span>Framer,</span> <span class="kit__row">explore ideas with <span class="chip" data-chip><img src="assets/tools/claude.webp" alt="" width="512" height="512"></span>Claude, craft visuals in</span> <span class="kit__row"><span class="chip" data-chip><img src="assets/tools/illustrator.webp" alt="" width="512" height="512"></span>Illustrator and <span class="chip" data-chip><img src="assets/tools/photoshop.webp" alt="" width="512" height="512"></span>Photoshop, prototype with</span> <span class="kit__row"><span class="chip" data-chip><img src="assets/tools/cursor.webp" alt="" width="512" height="512"></span>Cursor and edit in <span class="chip" data-chip><img class="chip__pad" src="assets/tools/premiere-pro.svg" alt="" width="234" height="234"></span>Premiere&nbsp;Pro.</span></p>
-        <!-- the three cursors that bring the logos in -->
-        <span class="kit__cursor kit__cursor--a" aria-hidden="true" data-kit-cursor>
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 2.5 20 10.2l-7.1 2.1-3.3 6.9z" fill="#24221F" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          <b>Designer</b>
-        </span>
-        <span class="kit__cursor kit__cursor--b" aria-hidden="true" data-kit-cursor>
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 2.5 20 10.2l-7.1 2.1-3.3 6.9z" fill="#24221F" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          <b>Thinker</b>
-        </span>
-        <span class="kit__cursor kit__cursor--c" aria-hidden="true" data-kit-cursor>
-          <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 2.5 20 10.2l-7.1 2.1-3.3 6.9z" fill="#24221F" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/></svg>
-          <b>Maker</b>
-        </span>
       </div>
     </section>
 
@@ -466,10 +506,19 @@
               <span class="fchip__b" aria-hidden="true" data-email-text></span>
             </a>
             <a class="fchip" data-link="resume" aria-label="Resume">
-              <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false" width="20" height="20"><path d="M212.24,83.76l-56-56A6,6,0,0,0,152,26H56A14,14,0,0,0,42,40V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V88A6,6,0,0,0,212.24,83.76ZM158,46.48,193.52,82H158ZM200,218H56a2,2,0,0,1-2-2V40a2,2,0,0,1,2-2h90V88a6,6,0,0,0,6,6h50V216A2,2,0,0,1,200,218Zm-34-82a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,136Zm0,32a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,168Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false" width="20" height="20"><path stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M212.24,83.76l-56-56A6,6,0,0,0,152,26H56A14,14,0,0,0,42,40V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V88A6,6,0,0,0,212.24,83.76ZM158,46.48,193.52,82H158ZM200,218H56a2,2,0,0,1-2-2V40a2,2,0,0,1,2-2h90V88a6,6,0,0,0,6,6h50V216A2,2,0,0,1,200,218Zm-34-82a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,136Zm0,32a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,168Z"/></svg>
             </a>
           </div>
         </div>
+
+        <!-- A little globe beside you (js/foot-globe.js): a toy from your set,
+             built and lit like you, no words. Come close and it spins once;
+             click and the map of where visitors have come from opens
+             (js/pins.js). The flat drawing is for when there's no WebGL. -->
+        <button class="foot__globe" type="button" aria-haspopup="dialog" aria-label="Where are you visiting from? Drop a pin on the map" data-pins-open>
+          <canvas class="foot__globe-3d" aria-hidden="true" data-pins-art></canvas>
+          <svg class="foot__globe-flat" aria-hidden="true" viewBox="0 0 40 52"><path d="M12 6a16 16 0 0 0 0 30" fill="none" stroke="#CDA982" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="21" r="13" fill="#AFC4C3"/><path fill="#EFE4CD" d="M14 15c4-3 9-2 11 1s-1 6-4 6-3 4-6 3-4-7-1-10Zm13 8c3-1 5 1 4 4s-4 4-5 2 0-5 1-6Z"/><path d="M22 34v9" stroke="#CDA982" stroke-width="2.6"/><ellipse cx="22" cy="45" rx="8" ry="2.6" fill="#B8936A"/></svg>
+        <span class="foot__globe-say" aria-hidden="true">Drop a pin?</span></button>
 
         <!-- the little racket: hover and it swings; click and the game opens -->
         <button class="sig" type="button" aria-haspopup="dialog" data-open-rally>
@@ -498,11 +547,11 @@
       <div class="rally__card">
         <header class="rally__head">
           <h2 class="rally__title" id="rally-title">One quick rally?</h2>
-          <button class="rally__close" type="button" aria-label="Close the game" data-close>Close <span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg></span></button>
+          <button class="rally__close" type="button" aria-label="Close the game" data-close><span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg></span></button>
         </header>
 
         <div class="rally__game" tabindex="-1" aria-describedby="rally-help" data-game>
-          <p class="rally__score" aria-label="Score">
+          <p class="rally__score visually-hidden" aria-label="Score">
             <span class="rally__side">You <b data-score-you>0</b></span>
             <span class="rally__to">to 21 · singles</span>
             <span class="rally__side rally__side--gs"><b data-score-gs>0</b> GS</span>
@@ -514,10 +563,6 @@
               <p class="rally__msg" role="status" aria-live="polite" data-msg></p>
               <button class="rally__paused" type="button" hidden data-paused>Paused · click to carry on</button>
             </div>
-            <div class="rally__panel" data-panel>
-              <p class="rally__panel-title" data-panel-title>You on the left, me on the right.</p>
-              <button class="rally__start" type="button" data-start>Play badminton</button>
-            </div>
           </div>
 
           <p class="rally__turn">Turn your phone sideways for a bigger court.</p>
@@ -525,19 +570,41 @@
             <button type="button" class="rally__hit" data-touch="swing">Hit</button>
           </div>
 
-          <p class="rally__keys" id="rally-help">
-            <span><kbd>Space</kbd> hit (and serve). You move on your own: just time it.</span>
-            <span><kbd>Esc</kbd> close</span>
-          </p>
+          <p class="rally__keys" id="rally-help" data-help>Press Space or click the court to play.</p>
         </div>
       </div>
+    </dialog>
+    <!-- Pins on a map (js/pins.js): drop a pin where you've come from. -->
+    <dialog class="pins" aria-labelledby="pins-title" data-pins>
+      <header class="pins__top">
+        <h2 class="pins__title" id="pins-title" tabindex="-1">Where are you visiting from?</h2>
+        <span class="pins__count" data-pins-count></span>
+        <button class="pins__x" type="button" aria-label="Close" data-pins-close><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      </header>
+      <div class="pins__map">
+        <canvas tabindex="0" aria-label="A world map with visitors' pins. Drag or use the arrow keys to move it, scroll or use plus and minus to zoom, and click your place (or press Enter for the middle of the view) to drop your pin." data-pins-map></canvas>
+        <span class="pins__label" aria-hidden="true" data-pins-tip></span>
+        <form class="pins__drop" hidden novalidate data-pins-form>
+          <label class="visually-hidden" for="pins-name">Your name</label>
+          <input class="pins__name" id="pins-name" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" enterkeyhint="done">
+          <button class="pins__go" type="submit" aria-label="Pin it"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 4.5v4a2 2 0 0 1-2 2H4M6.5 8 4 10.5 6.5 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </form>
+      </div>
+      <footer class="pins__bar">
+        <p class="pins__hint" role="status" aria-live="polite" data-pins-hint></p>
+        <span class="pins__coords" aria-hidden="true" data-pins-coords></span>
+        <span class="pins__zoom">
+          <button type="button" aria-label="Zoom out" data-zoom="out"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+          <button type="button" aria-label="Zoom in" data-zoom="in"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 4v8M4 8h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+        </span>
+      </footer>
     </dialog>
 
     <!-- Spatial Key's locked card opens this (js/projects.js): it stays private,
          so the visitor stays on the projects and gets two ways to ask. -->
     <dialog class="keycard" aria-labelledby="keycard-title" data-keycard tabindex="-1">
       <button class="keycard__close" type="button" aria-label="Close" data-keycard-close><svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg></button>
-      <span class="keycard__lock" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" focusable="false"><path class="keycard__shackle" d="M80,80V56a48,48,0,0,1,96,0V80H160V56a32,32,0,0,0-64,0V80Z"/><path d="M48,80H208a16,16,0,0,1,16,16V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V96A16,16,0,0,1,48,80Z"/></svg></span>
+      <p class="keycard__kind">Private project</p>
       <h2 class="keycard__title" id="keycard-title">Spatial Key is private.</h2>
       <p class="keycard__line">But I'm happy to walk you through it.</p>
       <div class="keycard__actions">

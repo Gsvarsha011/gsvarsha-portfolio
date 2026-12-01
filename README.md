@@ -3,7 +3,7 @@
 A scroll-driven hero: your name above a little blocky (Roblox-style) desk
 scene, the name turning into your roles, and then a camera move over your
 shoulder into the laptop, which opens onto your projects. Plain HTML, CSS and
-JavaScript with no build step; three.js is vendored in `vendor/`. Only DM Sans
+JavaScript with no build step; three.js is vendored in `vendor/`. Only Manrope
 loads from Google Fonts.
 
 ## Run it
@@ -28,27 +28,26 @@ Then open http://localhost:8793/Portfolio%20V9/
 ## Header
 
 Your name (left) and the links (right) stay fixed at the top on every
-screen. From the projects on (never over the hero; on a case study, once
-you scroll), a blur sits behind them: strongest at the top and
-easing off downward in six layers under a light paper tint, so it has no
-edge (`.dock__blur` in `css/base.css`, switched on by `js/nav.js`). It's a
-layer of its own just before the header, not inside it: the header has a
-`view-transition-name`, and that would stop a blur inside it from seeing the
-page. Both line up with the edges of the projects panel's content.
+screen. The links sit in a small paper pill with fully rounded ends; a sand
+slab, also fully rounded, rests under the current section. From the projects
+on (never over the hero; on a case study, once you scroll), a blur sits behind
+them: strongest at the top and easing off downward in six layers under a light
+paper tint, so it has no edge (`.dock__blur` in `css/base.css`, switched on by
+`js/nav.js`). It's a layer of its own just before the header, not inside it:
+the header has a `view-transition-name`, and that would stop a blur inside it
+from seeing the page.
 
 Work plays the scroll sequence to the projects, About scrolls to the About
 section and Contact to the footer (its Connect links); none of them leave the
 page.
 
-On phones (760px and narrower) the right side is one paper pill with
+On phones (760px and narrower) the right side is one rounded paper pill with
 Resume and Menu (two strokes, the lower one short and terracotta, that cross
 into an x as "Menu" rolls to "Close"). The menu is a small paper card that
-opens right under the pill, in the same paper: Work, About and Contact in PP
-Fragment at 22px (a sand chip under the one you press, a terracotta dot by
-the page you're on), no numbers or arrows, and Email and LinkedIn small at
-the foot; the page dims a little around it (Esc, a link, a tap outside or
-scrolling closes it). There's no blue box on tap anywhere on the site, and
-the header's focus rings show only for the keyboard (`data-input`, js/nav.js).
+opens right under the pill: Work, About and Contact in PP Fragment at 22px,
+and Email and LinkedIn small at the foot; the page dims a little around it
+(Esc, a link, a tap outside or scrolling closes it). The header's focus rings
+show only for the keyboard (`data-input`, js/nav.js).
 
 ## The greeting (loading page)
 
@@ -76,10 +75,10 @@ function of scroll progress (eased slightly), so it also plays backwards.
 
 | Progress | What happens |
 | --- | --- |
-| 0 | "G S Varsha" above the desk, and a "heyy!" bubble beside you once the desk is built: you at the desk, a closed silver MacBook Pro, a pink tumbler, a Galaxy S24 face down in a beige case, sticky notes, silver-and-brown over-ear headphones, cold coffee, a black notebook |
-| 0.03 – 0.27 | The name rolls up and out; PRODUCT DESIGNER / UX DESIGNER roll in; the introduction pops out of your head as a speech bubble (it follows the head as the camera moves) |
+| 0 | "G S Varsha" above the desk (the desk doesn't follow the mouse), and a "heyy!" bubble beside you once the desk is built: you at the desk, a closed silver MacBook Pro, a pink tumbler, a Galaxy S24 face down in a beige case, sticky notes, silver-and-brown over-ear headphones, cold coffee, a black notebook |
+| 0.03 – 0.27 | The name rolls up and out; PRODUCT DESIGNER / UI UX DESIGNER roll in; a one-liner pops out of your head as a speech bubble, "Probably tweaking the padding right now." (two lines, in regular Manrope; it follows the head as the camera moves), and you wink while it's out |
 | 0.27 – 0.40 | Hold |
-| 0.40 – 0.48 | Roles and introduction leave |
+| 0.40 – 0.48 | Roles and the one-liner leave |
 | 0.46 – 0.66 | The camera swings round and up behind you |
 | 0.62 – 0.88 | The lid opens as the camera flies into the screen |
 | 0.885 – 0.91 | The projects carousel (`#work`) fades in exactly over the laptop screen, which already shows its opening view; the carousel takes over from there |
@@ -96,10 +95,11 @@ sequence to the open laptop.
 | Hero layout, type, the project panel, responsive | `css/hero.css` |
 | Sequence and render loop | `js/hero.js` |
 | The greeting | `js/loader.js` |
-| Projects carousel | `js/projects.js`, `css/projects.css` |
+| Projects carousel and its films | `js/projects.js`, `js/scenes.js`, `css/projects.css` |
 | The cursor (home and case pages) | `js/cursor.js`, `css/cursor.css` |
 | About, Toolkit, Beyond the pixels (story, tool cards, gallery, your character) | `css/about.css`, `js/about.js`, `buildCutout` in `js/scene.js` |
 | The close and the footer | `js/outro.js`, `js/footer.js`, `css/outro.css` |
+| Pins on a map, in the footer | `js/pins.js`, `js/foot-globe.js`, `js/world-land.js`, `css/outro.css`, `api/pin.js` |
 | Badminton game (opened from the footer) | `js/rally-core.js`, `js/rally.js`, `css/rally.css` |
 | The desk scene, camera path, drawn laptop screen | `js/scene.js` |
 | Background gradient + grain (GLSL) | `js/shaders.js`, drawn by `js/paper.js` |
@@ -131,82 +131,79 @@ versions; the case-study links are empty until those pages exist.
 
 ## Projects
 
-After the hero, `#work` is a gallery that travels through a curved field of
-focus as you scroll (`js/projects.js`, `css/projects.css`). The section is
-tall and its stage sticks inside it; scrolling moves the row sideways. It
-never rests between two projects. The scroll is the browser's own; when
-it stops part-way between two, the page eases the rest of the way (soft at
-both ends, about half a second; `settleRow` / `easeTo` in
-`js/projects.js`), on to the next project once you're a quarter of the way
-there, otherwise back. Any new scroll, swipe, key or touch stops it at
-once. A single mouse-wheel click moves exactly one project; a sideways
-trackpad swipe moves the row just as an up-down scroll does (same amount,
-at once, with its momentum), then settles the same way.
-On phones the
-lens bends more gently (`uWarp` 0.1, `uK` 0.32 in `draw()`; desktop 0.5 and 0.15, so on desktop the cards beside the one in focus run right off the screen's edges and no further project peeks in).
+After the hero, `#work` is a vertical stack the page's scroll moves through
+(`js/projects.js`, `css/projects.css`). The section is tall and its stage
+sticks for one screen:
 
-- **The lens.** The cards are drawn in WebGL on one canvas behind the
-  gallery (`createLens` in `js/projects.js`), as if the row ran round the
-  inside of a curve: the card in the middle is flat and sharp; past it the
-  row turns away, so what's further out is squeezed closer together
-  (foreshortened) and stretched taller (its top and bottom edges curve
-  outwards), staying sharp until a light blur and fade at the very edge. All of it depends
-  only on where a point is on the screen, so a card bends, blurs and fades
-  continuously as it travels; nothing belongs to a side of the screen. Each
-  card's panel is painted once into a texture (`paintPanel`) and redrawn on
-  resize. Tune it in `draw()`: `uWarp` (how much taller at the edge),
-  `uMaxBlur` (px), and where the bending and blur begin (`flat`,
-  `uBlurFrom`, `uFadeFrom`); how strongly it turns away is `k` in the
-  vertex shader (smaller turns more gently).
-- **Smooth everywhere.** Every curve in the lens is continuous in its slope,
-  so nothing creases or flares: the squeeze eases in over a short window
-  (`w`) past the flat middle, and the stretch eases in and levels off
-  towards a ceiling (`1 - exp(-1.5 s²)`), so anything past the screen's edge
-  no longer flares taller. The travel itself eases to rest at both ends of
-  the row (`easeIn` in `rowAt`: the first and last steps start and stop at
-  zero speed and meet the middle steps at the same speed). The CSS fallback
-  (`optical`) levels off its tilt, blur and drop the same way, with no
-  clamps.
-- **Opened from disk (file://):** browsers don't let WebGL read local
-  pictures, so the gallery then loads `js/work-images.js` (the three card
-  pictures as data URIs) and the lens works the same. After changing a
-  card's picture, run `python3 tools/make-work-images.py`.
-- The page's own cards lie flat and see-through over the canvas, for the
-  links, keyboard focus, the header line and "Explore case study".
-- Without WebGL 2, or when the page is opened straight from disk (browsers
-  won't let WebGL read local images), the cards bend in CSS instead
-  (`optical`, tuned in `LENS`): smaller, lower and blurred towards the sides.
-- **A card:** a header line (name, kind) above one large screen. The card in
-  focus shows "Explore case study" and is the only one that takes clicks.
-- Nothing sits under the gallery; ← → on the keyboard move between
-  projects. A sideways two-finger swipe on a trackpad moves the row too
-  (`onWheel`): it becomes the page scroll that moves the row as far, and
-  stays within the projects. While the gallery fills the screen, a sideways
-  swipe never reaches the browser, so it can't trigger Back or Forward;
-  everywhere else on the page that swipe works as usual. Everything is a pure function of scroll, so it reverses exactly.
-- **Sizes:** the card in focus fills the room under the heading, up to half
-  the screen's width.
-- It is also what the 3D laptop shows: `paintWork` draws the gallery's
-  opening view onto the laptop's screen, and the real gallery fades in over
-  it as the camera arrives.
-- Phones and short windows: the same lens over a row (phones included). The
-  heading and the row (plus a line of dots on tablets; none on phones) stick in the
-  middle of the screen while the page's scroll slides the row, eased like
-  desktop so it rests on each project (`.work-rowdrive`, `driveRow`); a
-  sideways swipe moves it too, the page's scroll follows, and when the swipe
-  settles the page glides to the nearest project. Only that block sticks
-  (`--stage-h`), so About follows right under it, with no empty paper. The
-  row's horizontal scroll moves the focal point (`measureRow`, `rowP`,
-  `drawRow` in `js/projects.js`), so the cards flatten in the middle and
-  curve away at the edges. Centred cards (`.work-rowlens` in
-  `css/projects.css`) let the neighbours show.
-- Reduced motion, or no WebGL 2: a plain row of landscape cards you swipe
-  through, the next one peeking in.
-- Every card shows a device mockup (`assets/projects/*-thumb.webp`). Every image on the site is WebP.
-- Spatial Key has a picture but no case study: it sits under a pane of
-  frosted glass, edge to edge with no outline (`.card3__seal`), with a lock in the middle and "Connect to
-  have a look?", and the card leads to Contact. The lens paints the same
-  pane (`paintSeal` in `js/projects.js`), so change both together.
+- **Centred:** "Selected work" centred at the top, well clear of
+  the header, and under it the stack, centred and as large as the screen's
+  height allows (16:9 on desktop, nearly square on phones). With the first
+  project in focus there's no slim box above it, so the stack sits that much
+  higher, right under the heading, and settles into the middle as the second
+  comes in (`lift` in `boxAt`). The project in focus shows its name and kind
+  as a white caption at the top left of its box, over a soft shade falling
+  from the top edge of the picture (`.slot__label`, `.slot__media::before`). The words-and-arrow column on the left from the
+  previous layout (`.work__info`, `.pinfo`, `.pbtn`) is still in the page but
+  hidden, so it can come back.
+- **The stack:** the project in focus is one large box playing
+  its reel; the one before and the one after wait as slim frosted boxes above
+  and below with just their name, kind and a tiny picture. The first view
+  has only the large box and the slim one below; scroll on and the slim one
+  grows into the large box as the large one shrinks into a slim box above
+  (its picture pushing in a little as it shrinks). Sizes and places move
+  linearly with the distance to the focus (`boxAt`), so the boxes always meet
+  with the same gap.
+- **Smooth:** what's drawn follows the scroll with a soft ease (`frame`), so
+  a wheel's steps and a trackpad's jitter become one glide. When the scroll
+  stops between two projects, the page glides to the nearer one, eased at
+  both ends (`glideTo`); any new wheel, touch, key or press stops it.
+- **Clicks:** the large box opens the case study. A small frosted circle with
+  a right-facing arrow sits in its bottom right corner; on hover it opens into
+  "View project →" and fills with terracotta. A
+  slim box glides the stack to that project. ↑ ↓ move between projects too,
+  and tabbing to a project brings it into focus.
+- **The films** (`js/scenes.js`): each big box plays a short film of its
+  project, built in code and set by `data-film` on its `.slot__media`. It
+  fills the box edge to edge, no backdrop or window: the project's real
+  screens follow one another (crossfading, a tall one scrolling slowly), a
+  cursor moves and clicks real buttons, and a small card may float in.
+  About 14 seconds, looping without a seam:
+  - Craft: the cover, a click on "Watch one workflow run", the plan with
+    the brief typing in ("Launch Tower B by Thursday."), then the
+    before / after render with "6 outputs ready".
+  - Spacture AI: its hero video, then the four alert states with a card
+    climbing from 38% to 94% confidence, then a click on "Book a demo".
+  - Flex Academy: a click on "Register for a free webinar", "Seat saved",
+    then the numbers and the four stages scrolling by.
+  - SpatialLite: map, master plan (Phase 1, then Explore), the buildings, a
+    floor (View plan), the unit.
+  The screens play on a 16 : 10 stage sized to cover the box (cropped at
+  the edges where the box is another shape, as on phones), and everything
+  on it is placed in the stage's own widths (`cqw`). Every movement is a Web
+  Animation on one 14-second clock, so a film pauses and plays as a whole.
+  To change one, edit `SCENES` in `js/scenes.js`: its screens (image,
+  size, when it shows, how far a tall one scrolls), the cursor's stops (time,
+  screen, where on that image as fractions, and when it clicks) and its
+  cards. A box can still play a video file instead (`data-video`). Nothing
+  builds until a project first comes into focus; only the one in focus
+  plays, only while the section is on screen; with reduced motion the box
+  keeps its still picture. The hero laptop's screen shows the stills.
+- **Spatial Key** sits under frosted glass with a lock and opens the small
+  card with Email and LinkedIn (`[data-keycard]`).
+- **Slim cards are fully rounded** (half their height), their small picture
+  too, concentric inside; the big box rounds off into that shape only as it
+  becomes slim.
+- **The laptop:** `paintWork` draws the stack's opening view onto the hero's
+  3D laptop screen from the same geometry (`boxAt` at p = 0) and styles as
+  the real stack: the heading, the large box with its picture, caption and
+  arrow, and the slim box under it. The real stage fades in over it
+  as the camera arrives, so the two match.
+- **Phones:** the same stack under the heading, its big box nearly square;
+  on the slim cards the kind sits under the name, in smaller type.
+- **Reduced motion, or no WebGL:** a plain list of the projects, each picture
+  with its name under it.
+- `js/work-images.js` and `tools/make-work-images.py` were for the old
+  curved gallery and are no longer used by the page.
 
 ### The case studies
 
@@ -218,65 +215,71 @@ lens bends more gently (`uWarp` 0.1, `uK` 0.32 in `draw()`; desktop 0.5 and 0.15
 python3 tools/make-cases.py
 ```
 
-Edit a project there, never in `work/*.html`: each one is a dictionary in
-`PROJECTS` with its facts, optional links and its sections, each a list of
-blocks. One system, adapted per project: the contents beside the story,
-which opens with the head and then the cover; its screens sit wide in soft
-frames and its words centred between them.
+Each project is a dictionary in `PROJECTS` there, with its facts, optional
+links and its sections, each a list of blocks. The committed pages have
+post-processed icons the generator doesn't make, so edit `work/*.html`
+directly for small changes and keep `tools/make-cases.py` in step; run it
+only for a new project, then re-apply the icons.
+
+The layout is a quiet editorial page: one centred column, 960px at most
+(`--story`), Manrope throughout, on a nearly white page (`--page`), no
+frames or effects round the words.
 
 - **Hero:** a quiet grey band across the page (`.cs-hero`): the trail
   ("Work / the project", a folder icon, Work links back to the home page's
   work), then the cover rising out of the band's bottom edge, rounded on
-  top only.
-- **Cover:** the real opening screen, under the head, in a frame the
-  width of the story (Spacture AI: its first screen with the background video). Not the
-  home-card thumbnail. `cover=None` shows a slot for the homepage's first
-  screen instead.
-- **Head**, under the band: the `facts` (My role, Team, Tools, and
-  Company / Context / Audience) in the contents' column on the left, beside
-  the project and `kicker` in small grey capitals, `headline` (a plain
-  sentence about what the work did) and `intro` (two short paragraphs, first
-  person). On tablets and phones the facts follow the intro, side by side. A fact set to `None` shows "To add" (with
-  an `ADD:` comment) until you confirm it. The live site is a fact row only when `live` is set (Craft:
-  craft.propvr.ai, checked), and a Figma button only when `figma` is set
-  with a real, shareable URL and an accurate label ("View prototype" or
-  "Explore the Figma file"). `line`, the one-line summary, is the page's
-  meta description.
-- **Contents, on the left:** a short dash before each section's name (the
-  current one's dash grows and turns terracotta), made from the sections, sticky on
-  desktop from the head down, inside the case study's grid, so it stops
-  before previous / next and the footer. Real anchor links (they work
-  without JavaScript); the current section is marked
-  `aria-current="location"` with a terracotta line and weight, not only
-  colour. On tablets and phones it becomes a slim bar of links under the
-  menu, scrolling sideways; once it sticks, its frosted paper reaches up to
-  the top of the screen (`.toc[data-stuck]`, js/case.js), so the header and
-  the bar read as one strip with nothing showing through between them.
+  top only. The band stays put and the rest of the page (`.cs-sheet`)
+  slides up over it like a sheet of paper.
+- **Cover:** the real opening screen (Spacture AI: its first screen with
+  the background video). `cover=None` shows a slot for it instead.
+- **Head**, under the band: the `facts` (My role, Team, Tools, and Company
+  / Context / Audience) in a column on the left, beside the project and
+  `kicker` in a small grey line, the `headline` (a plain sentence about
+  what the work did) and the `intro` (two short paragraphs, first person),
+  and an optional link ("View prototype ↗", underlined words). Under 900px
+  the facts follow the intro, side by side. A fact set to `None` shows "To
+  add" until you confirm it. The live site is a fact only when `live` is
+  set; the Figma link only when `figma` is a real, shareable URL. `line`,
+  the one-line summary, is the page's meta description.
+- **Width:** on screens 1280px and wider the contents and the facts share a
+  rail on the left and the story fills the rest, to the header's right
+  edge. Narrower, the story is one centred column, 960px at most.
+- **Sections** (`.cs-sec`): a hairline between each. A small grey label,
+  the title (600, 26–34px), then its words under it, on the same left edge,
+  kept to a reading width (40em); screens, carousels and diagrams run the
+  full width. Stages inside a section (`split`) work the same way: a title,
+  its line under it, then its screens. Words sit at 17px with a 1.75 line
+  height; screens shown together (carousels, phone sets, `tallpair`,
+  `annot_pics`, flows, funnels) share one soft grey panel; a single screen
+  sits straight on the page. Flows keep their steps on one row, an arrow
+  centred between each; under 900px they run in two columns without
+  arrows. A screen's numbered notes sit with each number on its title's
+  line. Nothing rises in or moves as it scrolls.
+- **Contents:** on screens 1280px and wider, a small list in the left
+  margin, sticky ("Contents", then each section in grey; the one being read
+  is ink with a short line before it). Real anchor links; the current one is
+  marked `aria-current="location"`. From 681 to 1279px there's no margin
+  for it, so the story reads on its own. On phones (680px and narrower) it
+  sits along the foot of the screen, in reach of a thumb: a solid bar, edge
+  to edge, its links scrolling sideways, a soft sand slab under the current
+  one that slides to the next like the header's (`.toc__slab`). It rises in
+  once the story starts and sinks away before the next project
+  (`.toc[data-shown]`, js/case.js).
 - **Black and grey only:** nothing inside a case study is terracotta
   (`.case main` maps `--terra` to ink); the header and footer keep it.
-  The images carry the page and the words stay short: a line or two of
-  prose per section, points of one sentence, and nothing numbered.
-- **Sections:** each opens with its label in small grey capitals and
-  its title under it, with a hairline between sections, like pages of
-  documentation. The story is one 860px column (`--story`), centred in
-  the room beside the contents: text (17px) and screens both fill it, on
-  the same left edge, so nothing leaves an empty strip on the right. A single screen sits
-  straight on the page; only screens shown together (carousels, phone
-  sets, `tallpair`, `annot_pics`, card boards) share a soft frame. Pages read as a story in the first person: context, the
-  problem, what I designed, outcome or feedback, learnings.
 - **Words still to come:** `tbd("what to write", kind)` leaves a dashed
-  terracotta box on the page saying what goes there (team, feedback,
-  quotes, outcomes, numbers). Replace it with `prose`, `point` or `quote`
-  once you have the words.
-- **More projects**, at the end, above the footer: the other projects as
-  cards in the home page's order, each with its home-card picture, name and
-  kind (`.more`; four across, two on tablets and phones). Spatial Key sits
-  under frosted glass with a lock and leads to Connect. The names and kinds
-  are in `KINDS` in tools/make-cases.py.
+  box on the page saying what goes there. Replace it with `prose`, `point`
+  or `quote` once you have the words.
+- **Next project** (`.next`), at the end, above the footer: a hairline,
+  "Next project" in grey, the project's name large with an arrow (it slides
+  right on hover), and what it is in grey. The order follows the home page
+  and loops: SpatialLite → Spacture AI → Craft → Flex Academy → SpatialLite
+  (Spatial Key has no case study). Names and kinds are in `KINDS` in
+  tools/make-cases.py.
 - **Blocks:** `lead`, `prose`, `point` (a bold one-line takeaway, then a
   line that explains it; never numbered), `quote` (what someone said, and
-  who), `pull` (one sentence said a little louder), `aims` (short
-  statements on soft tiles, two to a row), `split(heading, text)` (a stage
+  who), `pull` (one sentence, said large across the page), `aims` (short
+  statements, two to a row, a hairline above each), `split(heading, text)` (a stage
   heading that groups the screens after it, no label or number),
   `plate` (a real image), `duo`/`row3`, `labelled` (before / after), `annot` (a screen
   with numbered pins and notes; `annot_pics` spreads one set of notes over
@@ -414,7 +417,7 @@ repeated those moments; the file is kept in case it's wanted again.
 **The footer** on the case studies is the home page's own, copied from
 `index.html` each time the pages are generated (with the game). Its paper
 and character come from `js/footer.bundle.js`, the footer without the hero;
-after changing `js/footer.js` or `js/scene.js`, rebuild it too:
+after changing `js/footer.js`, `js/pins.js`, `js/foot-globe.js` or `js/scene.js`, rebuild it too:
 
 ```bash
 npx esbuild@0.24.0 js/footer-entry.js --bundle --format=iife --minify --target=es2020 --alias:three=./vendor/three.module.min.js --legal-comments=eof --outfile=js/footer.bundle.js
@@ -467,15 +470,14 @@ with or without the logos (each line is a `.kit__row`; the type is as
 large as fits the longest line): "I design in Figma and Framer, / think
 with Claude, craft visuals in / Illustrator and Photoshop, build in /
 Cursor and edit in Premiere Pro." The section's heading is there for
-screen readers only. The sentence starts whole, without logos. When it
-comes well into view it plays by itself, like a short film (about 6
-seconds, no scrolling needed), once per visit (a reload or a new visit
-plays it again): three cursors labelled Designer, Thinker and Maker fly in
-from the left, the top right and below, each carrying a logo; as one nears,
-the logo's place opens and pushes the words apart, and the logo drops in
-beside its name. Each goes back for its next logo, then leaves.
+screen readers only. When it comes into view it plays by itself (about 2
+seconds), once per visit (a reload or a new visit plays it again): the four
+lines come out of a blur one after another, rising a touch; then, in
+reading order, each logo's place opens, pushing the words apart, and the
+logo pops into it with a small overshoot.
 
-- Who brings what, and when: `PLAN` in `initKit`, `js/about.js`.
+- The timing: `.kit.is-in` in `css/about.css` (lines are `--r`, logos
+  `--c`, numbered by `initKit` in `js/about.js`).
 - Edit the sentence in `.kit__line` (each logo is a
   `<span class="chip" data-chip>`, in sentence order).
 
@@ -494,11 +496,12 @@ section is at most 1180px). Tablets: two offset columns; phones: still a
 bento in two columns (the photograph tall beside the two posters, On repeat
 across, drawings beside the second photograph). On tablets On repeat is a
 tall tile so nothing leaves a gap. The
-tiles rise in as they come into view, and on hover the picture leans in and
-a ↗ appears. The picture tiles' labels (Photography, Graphic design, Art &
-illustration) are small 12px text at the bottom left with no pill, shown only
-on hover or keyboard focus over a faint shade (always shown on touch
-screens, which can't hover); On repeat has none.
+tiles rise in as they come into view. Each sits on a soft shadow with a fine
+light edge (`.tile::after`). On hover the tile stays exactly where it is;
+only its picture leans in a little. The picture tiles' labels (Photography, Graphic design, Art &
+illustration) are plain text at the bottom left, no box, over a faint shade,
+shown on hover or keyboard focus (always shown on touch screens, which can't
+hover); On repeat has none.
 
 - **Photography:** two tiles, the first two photographs; each opens the
   gallery at its own picture. The photographs are `<li>`s in
@@ -570,6 +573,46 @@ footer redone in this palette (`js/outro.js`, `css/outro.css`):
   it), and it rises above your head.
 - **Bottom right:** "Fancy a rally?" with the pixel racket (hover swings
   it, click opens the game), and © 2026 G S Varsha · Portfolio below it.
+- **Pins on a map** (`js/pins.js`): beside you on the floor, a little
+  globe (`js/foot-globe.js`), a toy from your set, built and lit like you
+  with its own soft shadow: a smooth matte ball with a muted sea and cream
+  land drawn from the same coastlines as the map, tilted like a real one,
+  on a small stand in the warm wood of your desk (a round foot, a short
+  stem, a half ring). No words, an Easter egg: come close and it spins once
+  and slows to a stop (screen readers hear "Where are you visiting from?
+  Drop a pin on the map"). Without WebGL it shows a flat drawing of it.
+  It opens the map (`[data-pins]`, a dialog), kept plain, like an
+  instrument: a slim line of type above ("Where are you visiting from?",
+  how many pins, a ×), the map edge to edge, and a slim line below (what to
+  do next, the latitude and longitude under the cursor, − and +). The page
+  behind doesn't scroll while it's open. The world is a field of small dots
+  in your ink; pins are small terracotta dots. Hover or tap a pin and its
+  name and month appear beside it as plain text, the way a printed map
+  labels a town. Scroll, pinch, double-click or use − and + to zoom in on a
+  country (the dots get finer as you go in), and drag to look around.
+  Click your place and a small field opens right beside your pin: type
+  your name and press Enter (Escape takes the pin back). On narrow screens
+  the view is taller and zoomed in just enough to fill it, so you drag
+  across the world. Keyboard: the map takes focus, the arrow keys move it,
+  + and − zoom, and Enter drops your pin where the small cross is. Places
+  are kept to one decimal (about ten kilometres), so a pin says roughly
+  where, never exactly. Names are tidied and checked against a short list
+  of rude words (`BLOCK`, in both files).
+  - **The land** is `js/world-land.js`: a half-degree grid of the world
+    from 80°N to 56°S, one bit per cell, made from Natural Earth's 1:50m
+    land (public domain, via world-atlas). A cell counts as land if any land
+    touches it, so coastal cities sit on the coast; each coastline is
+    unwrapped across the 180° line before it's filled, so Russia's far east
+    comes out whole. Checked against 34 places (cities on land, open seas
+    empty).
+  - **The shared map:** `api/pin.js`, a Vercel function with no
+    dependencies, keeps the pins in Upstash Redis. To turn it on, add
+    Upstash for Redis from the Vercel Marketplace (Storage) and connect it
+    to this project (it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`),
+    then redeploy. Until then, or on a plain local server, each visitor sees
+    only the pins they dropped, kept in their browser (`gs-pins` in
+    localStorage). The function keeps the latest 5000, returns the latest
+    1000, and lets one address drop a pin once a minute.
 - Links live in `LINKS` at the top of `js/outro.js`. Resume takes its path
   from the header's Resume link, so it's right on every page. The resume
   is `assets/G-S-Varsha-Resume.pdf`: to update it, replace that file (same
