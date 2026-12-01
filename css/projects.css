@@ -1,159 +1,578 @@
-/* Projects: a gallery that travels through a curved field of focus
-   (js/projects.js).
-   .work-live (set by the script on roomy screens): the section is tall and
-   its stage sticks inside it; scrolling moves the row sideways. The script
-   places every card from its distance to the middle (u) through these
-   variables on each card:
-     --x --y   where its centre sits (px, from the stage's top left); y
-               follows a gentle curve, lower towards the sides
-     --s       scale        --rz   tilt along the curve (deg)
-     --blur    px           --o    opacity        --f  focus, 0..1
-     --z       stacking
-   and marks the one in focus with [data-current].
-   Otherwise (phones, reduced motion, no script): a row you swipe through. */
+/* Projects: a vertical stack the page's scroll moves through (js/projects.js).
+
+   Without the script (or with reduced motion) it's a plain list: each
+   project's picture with its name under it.
+
+   .work-stack (set by the script with .motion): the section is tall and its
+   stage sticks for one screen. The stage is a grid: the heading on top, the
+   words for the project in focus on the left (.work__info), and the lane on
+   the right (.work__lane, an empty box the script measures). The cards
+   (.slot) are placed in the lane by the script from their distance to the
+   one in focus, through these variables on each:
+     --x --y --w --h   the card's box in the stage (px)
+     --o               opacity           --a   0 = the big box, 1 = slim
+   The big box shows the project's video; a slim one, just its name. */
 
 .work {
   --edge: calc(var(--inset) + (100vw - 2 * var(--inset)) * 0.055);
+  --radius-card: clamp(14px, 1.4vw, 22px);
   position: relative;
-}
-
-.work__top {
-  display: flex;
-  align-items: baseline;
-  gap: 18px;
-  padding: 0 var(--edge);
+  padding: clamp(80px, 12vh, 140px) var(--edge) clamp(64px, 10vh, 120px);
 }
 .work__heading {
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--t-h2);
-  line-height: 1;
+  font-size: var(--t-h1);
+  line-height: 1.05;
   letter-spacing: -0.02em;
 }
-.work__count {
-  font-size: var(--t-small);
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
+
+/* ---------- the plain list (no script, reduced motion) ---------- */
+
+.work__info, .work__lane { display: none; }
+.work__stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 40px 28px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
 }
-
-/* ---------- a card: a header line, then one large screen ---------- */
-
-.card3 { position: relative; margin: 0; }
-.card3__head {
+.slot__card {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0 2px 12px;
-  white-space: nowrap;
-}
-.card3__name {
-  font-family: var(--display);
-  font-size: var(--t-h3);
-  line-height: 1;
-  letter-spacing: -0.01em;
+  flex-direction: column;
+  gap: 14px;
   color: var(--ink);
+  text-decoration: none;
 }
-.card3__kind {
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.card3__body {
+.slot__media {
   position: relative;
   display: block;
-  width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  padding: 0;
-  border: 0;
-  border-radius: 14px;
-  font: inherit;
-  color: inherit;
-  text-decoration: none;
-  text-align: left;
+  border-radius: var(--radius-card);
+  background: #E7DED2;
   container-type: inline-size;
-  box-shadow: 0 0 0 1px rgba(36, 34, 31, 0.07), 0 40px 70px -44px rgba(60, 40, 28, 0.55);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.card3__body:focus-visible { outline: 2px solid var(--terra); outline-offset: 5px; }
-/* a card whose case study isn't built yet (CASES in js/projects.js) */
-a.card3__body:not([href]) { cursor: default; }
-
-/* each panel's colour, kept in --panel so the lens can paint it too */
-.card3__body { background-color: var(--panel, #E6DACB); }
-.card3--spacture { --panel: #CDB79F; }
-.card3--craft { --panel: #2E2724; }
-.card3--flex { --panel: #DCCDB9; }
-.card3--spatiallite { --panel: #24221F; color: #F3EFE7; }
-.card3--locked { --panel: #E2D4C2; }
-
-/* the real screen, filling the panel */
-.card3__shot {
+.slot__shot {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: #E6DACB;
-}
-.card3__shot img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 0;
-  transition: scale 0.9s var(--ease-out);
 }
-.card3__body:hover .card3__shot img,
-.card3__body:focus-visible .card3__shot img { scale: 1.025; }
+.slot__shot:not(.is-on) { opacity: 0; }
+.slot__peek { display: flex; align-items: baseline; gap: 12px; }
+.slot__peek-text { display: flex; flex-direction: column; gap: 2px; }
+.slot__peek-name { font-size: var(--t-h3); line-height: 1.2; }
+.slot__peek-kind { font-size: var(--t-small); color: var(--ink-soft); }
+.slot__peek-pic { display: none; }
+.slot__go { display: none; }
 
-/* SpatialLite: no shareable screens yet; its real scope, typeset */
-.card3__type {
-  position: absolute;
-  left: 7%;
-  top: 12%;
+/* ---------- the stack (.work-stack) ---------- */
+
+.work-stack .work { padding: 0; height: var(--work-h, 400svh); }
+.work-stack .work__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  /* clear of the header above the heading, and of the heading above the
+     stack */
+  padding: clamp(104px, 13vh, 132px) var(--edge) clamp(20px, 3vh, 32px);
+  overflow: hidden;
+}
+.work-stack .work__heading { grid-column: 1; position: relative; z-index: 3; text-align: center; }
+/* the stack has the whole width, centred, under the heading */
+.work-stack .work__lane { display: block; grid-column: 1; grid-row: 2; margin-top: clamp(24px, 3.4vh, 40px); }
+
+/* the words for the project in focus: one at a time, each melting out of a
+   soft blur as it takes over */
+/* the words for the project in focus: kept for the earlier side-by-side
+   layout, hidden while the stack sits alone in the middle (the project's
+   name is on the box itself, .slot__label) */
+.work-stack .work__info { display: none; }
+.pinfo {
+  grid-area: 1 / 1;
+  align-self: center;
+  max-width: 22rem;
+  opacity: 0;
+  filter: blur(10px);
+  translate: 0 14px;
+  visibility: hidden;
+  transition: opacity 0.35s ease, filter 0.45s ease, translate 0.5s var(--ease-out), visibility 0s linear 0.5s;
+}
+.pinfo[data-current] {
+  opacity: 1;
+  filter: blur(0);
+  translate: 0 0;
+  visibility: visible;
+  transition: opacity 0.6s ease 0.08s, filter 0.7s var(--ease-out) 0.08s, translate 0.8s var(--ease-out) 0.08s, visibility 0s;
+}
+.pinfo__kind {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(36, 34, 31, 0.5);
+}
+.pinfo__num {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--terra);
+  letter-spacing: 0.04em;
+}
+.pinfo__num::after { content: ""; width: 22px; height: 1px; background: rgba(36, 34, 31, 0.25); }
+.pinfo__name {
+  margin-top: 16px;
   font-family: var(--display);
-  font-size: 8cqw; /* sized to the card, whatever its width */
-  line-height: 1.08;
+  font-weight: 400;
+  font-size: clamp(32px, 3.2vw, 48px);
+  line-height: 1.02;
   letter-spacing: -0.02em;
 }
-.card3__type span:nth-child(2) { padding-left: 0.5em; color: #D8C8B4; }
-.card3__type span:nth-child(3) { padding-left: 1em; }
-.card3__note {
-  position: absolute;
-  right: 7%;
-  bottom: 9%;
-  width: 34%;
-  font-size: max(12px, 1.7cqw);
-  line-height: 1.5;
-  color: rgba(243, 239, 231, 0.55);
+.pinfo__line {
+  max-width: 26ch;
+  margin-top: 14px;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  color: rgba(36, 34, 31, 0.68);
+  text-wrap: pretty;
 }
 
-/* the way in: shown on the card in focus */
-.card3__cta {
-  position: absolute;
-  left: 3.2%;
-  bottom: 5%;
+/* the way in: a round arrow that opens into "View case study" on hover,
+   filling with terracotta */
+.pbtn {
+  --size: 52px;
   display: inline-flex;
-  gap: 6px;
-  padding: 10px 16px 11px;
+  align-items: center;
+  height: var(--size);
+  margin-top: 32px;
+  padding: 0;
   border-radius: 999px;
-  background: #24221F;
-  color: #F3EFE7;
+  box-shadow: inset 0 0 0 1px rgba(36, 34, 31, 0.2);
+  color: var(--ink);
   font-size: var(--t-small);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
-  box-shadow: 0 10px 24px -12px rgba(30, 20, 14, 0.6);
-  transition: background 0.3s ease;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.45s var(--ease-out), box-shadow 0.45s ease, color 0.35s ease;
 }
-.card3__cta span { transition: transform 0.3s var(--ease-out); }
-.card3__cta--light { background: #F3EFE7; color: #24221F; }
-.card3__body:hover .card3__cta span,
-.card3__body:focus-visible .card3__cta span { transform: translate(2px, -2px); }
-.card3__body:hover .card3__cta:not(.card3__cta--light) { background: var(--terra); }
+.pbtn__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  font-size: 18px;
+  transition: rotate 0.45s var(--ease-out);
+}
+.pbtn__text {
+  display: block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.55s var(--ease-out), opacity 0.3s ease, padding 0.55s var(--ease-out);
+}
+.pbtn:hover {
+  background: var(--terra);
+  box-shadow: inset 0 0 0 1px var(--terra), 0 14px 28px -14px rgba(182, 106, 75, 0.75);
+  color: #FBF7F1;
+}
+.pbtn:hover .pbtn__text { max-width: 160px; opacity: 1; padding-right: 24px; transition: max-width 0.55s var(--ease-out), opacity 0.4s ease 0.1s, padding 0.55s var(--ease-out); }
+.pbtn:hover .pbtn__icon { rotate: -45deg; }
+/* touch screens can't hover: the words show, quietly */
+@media (hover: none) {
+  .pbtn__text { max-width: 160px; opacity: 1; padding-right: 22px; }
+}
+
+/* the cards, placed by the script */
+.work-stack .work__stack {
+  position: absolute;
+  inset: 0;
+  display: block;
+  margin: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.work-stack .slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w, 0px);
+  height: var(--h, 0px);
+  transform: translate3d(var(--x, 0px), var(--y, 0px), 0);
+  opacity: var(--o, 0);
+  pointer-events: none;
+}
+.work-stack .slot[data-near] { pointer-events: auto; }
+.work-stack .slot__card {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* the big box's corners; a slim card is fully rounded (half its height).
+     Cubed, so the box only rounds off once it is nearly slim */
+  border-radius: calc(var(--radius-card) + (var(--h, 0px) / 2 - var(--radius-card)) * var(--a, 0) * var(--a, 0) * var(--a, 0));
+  background: #E4DACD;
+  /* the big box's deep shadow fades as it becomes a slim card, which glows
+     instead: a soft white bloom around it and a faint warm shade under it,
+     so it lifts off the paper without an outline */
+  box-shadow:
+    0 0 calc(36px * var(--a, 0)) calc(4px * var(--a, 0)) rgba(255, 255, 255, calc(0.9 * var(--a, 0))),
+    0 calc(16px * var(--a, 0)) calc(28px * var(--a, 0)) calc(-18px * var(--a, 0)) rgba(60, 40, 28, calc(0.28 * var(--a, 0))),
+    0 calc(30px * (1 - var(--a, 0))) calc(60px * (1 - var(--a, 0))) calc(-30px * (1 - var(--a, 0))) rgba(60, 40, 28, 0.38);
+  cursor: pointer;
+  outline: none;
+}
+.work-stack .slot__media {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  opacity: calc(1 - var(--peek, 0));
+}
+/* the slim card: frosted paper with the project's name, and a small
+   picture of it at the far end */
+.work-stack .slot__peek {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 10px 0 30px; /* clear of the rounded end */
+  /* a clean white card, no glass and no tint: just white, a breath warmer
+     at its foot */
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCFAF7 100%);
+  opacity: var(--peek, 0);
+  transition: filter 0.35s ease;
+}
+.work-stack .slot__peek-text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+  transform: translate3d(0, calc((1 - var(--peek, 0)) * 12px), 0);
+}
+.work-stack .slot__peek-name { font-size: var(--t-lead); white-space: nowrap; }
+.work-stack .slot__peek-name { color: var(--ink); }
+.work-stack .slot__peek-kind { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(36, 34, 31, 0.62); }
+.work-stack .slot__peek-pic {
+  display: block;
+  flex: none;
+  height: calc(100% - 20px);
+  max-height: 52px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 999px; /* concentric with the rounded card */
+  box-shadow: 0 0 0 1px rgba(36, 34, 31, 0.08), 0 4px 10px -6px rgba(36, 34, 31, 0.4);
+}
+.work-stack .slot__peek-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.work-stack .slot__peek-pic { transform: scale(calc(0.88 + var(--peek, 0) * 0.12)); }
+
+/* hover, slow and settled: a slim card lifts a touch, its name leans
+   toward you and its picture fills in; the big box's picture pushes in
+   gently under the cursor while the way in opens */
+.work-stack .slot__card { transition: translate 0.6s var(--ease-out); }
+.work-stack .slot__peek-name { transition: translate 0.6s var(--ease-out); }
+.work-stack .slot__peek-pic img { transition: scale 0.8s var(--ease-out); }
+.work-stack .slot:not([data-current]) .slot__card:hover { translate: 0 -2px; }
+.work-stack .slot:not([data-current]) .slot__card:hover .slot__peek-name { translate: 4px 0; }
+.work-stack .slot:not([data-current]) .slot__card:hover .slot__peek-pic img { scale: 1.08; }
+.work-stack .slot__media > .slot__shot,
+.work-stack .slot__media > .scene { transition: opacity 0.6s ease, scale 1.1s var(--ease-out); }
+.work-stack .slot[data-current] .slot__card:hover .slot__media > :is(.slot__shot, .scene) { scale: 1.025; }
+/* the focus ring only for the keyboard, never after a click */
+[data-input="key"] .work-stack .slot__card:focus-visible { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--terra); }
+
+/* the picture and, once it can play, the project's video over it, clean and
+   full-bleed (no vignette or grain) */
+.work-stack .slot__shot {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.work-stack .slot__shot.is-on { opacity: 1; }
+/* ---------- the project films (js/scenes.js) ----------
+   The screens fill the box edge to edge: they play on a 16 : 10 stage
+   sized to cover it (cropped at the edges when the box is another shape).
+   Sizes on the stage are in its own widths (cqw). */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  background: #0B0F1A;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  container-type: size;
+  pointer-events: none;
+}
+.scene.is-on { opacity: 1; }
+.scene__win {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 160cqh);
+  translate: -50% -50%;
+  display: block;
+  container-type: inline-size;
+}
+.scene__view { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; }
+.scene__frame { position: absolute; top: 0; display: block; max-width: none; height: auto; opacity: 0; will-change: opacity, transform; }
+/* the cursor: its tip on the point (left / top 0, moved by transform) */
+.scene__cursor {
+  position: absolute;
+  left: -0.45cqw;
+  top: -0.3cqw;
+  z-index: 50;
+  display: block;
+  width: 2.3cqw;
+  min-width: 11px;
+  transform-origin: 0.45cqw 0.3cqw;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.scene__cursor svg { display: block; width: 100%; height: auto; fill: #111; stroke: #FFF; stroke-width: 1.4; stroke-linejoin: round; }
+.scene__ring {
+  position: absolute;
+  left: -2.2cqw;
+  top: -2.2cqw;
+  z-index: 49;
+  width: 4.4cqw;
+  height: 4.4cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 0.25cqw rgba(255, 255, 255, 0.85);
+  opacity: 0;
+}
+/* the cards beside the window: sized from the box (cqw of .scene) */
+.scene__card {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  padding: clamp(10px, 1.5cqw, 18px) clamp(12px, 1.8cqw, 22px);
+  border-radius: clamp(10px, 1.2cqw, 14px);
+  font-family: var(--text);
+  font-size: clamp(11px, 1.35cqw, 15px);
+  line-height: 1.35;
+  opacity: 0;
+  white-space: nowrap;
+}
+.scene__eyebrow { display: flex; align-items: center; gap: 6px; font-size: clamp(9px, 1cqw, 12px); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
+.scene__meta { font-size: clamp(10px, 1.1cqw, 13px); opacity: 0.6; }
+.scene__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #5BA8FF; box-shadow: 0 0 0 3px rgba(91, 168, 255, 0.2); }
+.scene__dot--alert { background: #F04438; box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.18); }
+/* Craft: the brief, typed in; and the outputs, ready */
+.scene__card--brief {
+  left: 5%;
+  bottom: 9%;
+  background: rgba(10, 16, 32, 0.86);
+  color: #FFF;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 50px -20px rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.scene__type { display: block; font-size: clamp(14px, 2.1cqw, 26px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.scene__card--chip {
+  right: 5%;
+  top: max(28%, 90px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(8px, 1cqw, 12px) clamp(12px, 1.6cqw, 18px);
+  border-radius: 999px;
+  background: rgba(10, 16, 32, 0.86);
+  color: #FFF;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+.scene__card--chip b { font-weight: 600; color: #8EC5FF; }
+/* Spacture AI: confidence, climbing */
+.scene__card--meter {
+  left: 3.5%;
+  bottom: 9%;
+  min-width: clamp(120px, 17cqw, 200px);
+  background: #FFF;
+  color: #0D1222;
+  box-shadow: 0 0 0 1px rgba(13, 18, 34, 0.06), 0 26px 50px -22px rgba(30, 40, 110, 0.45);
+}
+.scene__swap { position: relative; display: grid; }
+.scene__swap b { grid-area: 1 / 1; font-size: clamp(22px, 3.4cqw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; color: #F04438; opacity: 0; }
+.scene__gauge { display: block; height: 4px; margin-top: 4px; border-radius: 4px; background: rgba(13, 18, 34, 0.08); overflow: hidden; }
+.scene__gauge i { display: block; height: 100%; background: #F04438; transform-origin: 0 50%; transform: scaleX(0.38); }
+/* Flex Academy: the seat, saved */
+.scene__card--toast {
+  right: 3.5%;
+  top: max(36%, 140px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #FFF;
+  color: #1B1B1B;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 24px 50px -22px rgba(40, 40, 90, 0.45);
+}
+.scene__card--toast > span:last-child { display: grid; gap: 2px; }
+.scene__tick { position: relative; width: clamp(22px, 2.6cqw, 30px); height: clamp(22px, 2.6cqw, 30px); border-radius: 50%; background: #3B4BDB; }
+.scene__tick::after { content: ""; position: absolute; left: 34%; top: 24%; width: 26%; height: 44%; border: solid #FFF; border-width: 0 2px 2px 0; rotate: 45deg; }
+@container (aspect-ratio < 1.3) {
+  .scene__card--chip { top: auto; bottom: 6%; right: 5%; }
+  .scene__card--meter { bottom: 6%; }
+  .scene__card--toast { top: auto; bottom: 6%; }
+  .scene__card--brief { bottom: 6%; }
+}
+
+/* as a box shrinks into a slim card its picture pushes in a little, and the
+   other way round as it grows, so the hand-off reads as one move */
+.work-stack .slot__media { transform: scale(calc(1 + var(--a, 0) * 0.18)); transform-origin: 50% 50%; }
+
+/* the project's name on the big box, top left, as a quiet caption: white
+   type over a soft shade that falls from the top edge of the picture (no
+   chip). It fades as the box shrinks into a slim card */
+.slot__label { display: none; }
+.work-stack .slot__media::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 38%;
+  z-index: 2;
+  background: linear-gradient(to bottom, rgba(18, 14, 11, 0.5) 0%, rgba(18, 14, 11, 0.22) 45%, rgba(18, 14, 11, 0) 100%);
+  pointer-events: none;
+}
+.work-stack .slot--locked .slot__media::before { content: none; }
+.work-stack .slot__label {
+  position: absolute;
+  left: clamp(18px, 2vw, 28px);
+  top: clamp(16px, 1.8vw, 24px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: calc(100% - 48px);
+  color: #FBF7F1;
+  text-shadow: 0 1px 12px rgba(18, 14, 11, 0.35);
+  white-space: nowrap;
+  opacity: calc(1 - var(--peek, 0) * 2.5);
+  transform: translate3d(0, calc(var(--peek, 0) * -14px), 0);
+}
+.slot__label-name { font-size: var(--t-lead); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
+.slot__label-kind { overflow: hidden; text-overflow: ellipsis; font-size: 13px; line-height: 1.3; color: rgba(251, 247, 241, 0.78); }
+@media (max-width: 760px) {
+  .work-stack .slot__label-kind { font-size: 12px; }
+}
+
+/* the way in on the big box: a small frosted circle with an arrow in the
+   bottom right corner; on hover it opens into "View project" and fills
+   with terracotta */
+.work-stack .slot__go {
+  position: absolute;
+  right: clamp(12px, 1.4vw, 18px);
+  bottom: clamp(12px, 1.4vw, 18px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  min-width: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 10px 22px -12px rgba(30, 22, 16, 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  color: var(--ink);
+  font-size: 15px;
+  opacity: calc(1 - var(--peek, 0) * 2.5);
+  transition: background 0.5s var(--ease-out), border-color 0.5s var(--ease-out), color 0.4s ease, padding 0.6s var(--ease-out);
+}
+.slot__go-text {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  font-size: var(--t-small);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: max-width 0.6s var(--ease-out), opacity 0.35s ease 0.08s, margin 0.6s var(--ease-out);
+}
+.work-stack .slot__go svg { flex: none; transition: translate 0.45s var(--ease-out); }
+.work-stack .slot[data-current] .slot__card:hover .slot__go,
+.work-stack .slot[data-current] .slot__card:focus-visible .slot__go {
+  padding: 0 14px 0 16px;
+  background: var(--terra);
+  border-color: var(--terra);
+  color: #FBF7F1;
+}
+.work-stack .slot[data-current] .slot__card:hover .slot__go-text,
+.work-stack .slot[data-current] .slot__card:focus-visible .slot__go-text { max-width: 120px; opacity: 1; margin-right: 8px; }
+.work-stack .slot[data-current] .slot__card:hover .slot__go svg { translate: 2px 0; }
+.work-stack .slot--locked .slot__go { display: none; }
+
+/* ---------- the handover from the hero ----------
+   The section starts tucked under the end of the hero: its stage reaches
+   the top of the screen just as the camera arrives at the laptop (hero
+   progress 0.885, about 45svh before the hero lets go). It waits unseen
+   there, then fades in exactly over the laptop screen, which already shows
+   its opening view (paintWork in js/projects.js; js/hero.js sets
+   --handover). The stack only starts moving once the hero has let go. */
+.motion.work-stack .work {
+  z-index: 5;
+  margin-top: calc(-100vh - 45vh);
+  margin-top: calc(-100svh - 45svh);
+}
+.motion.work-stack .work[data-waiting] { visibility: hidden; }
+.motion.work-stack .work__stage { opacity: var(--handover, 1); }
+/* a backdrop only while it covers the end of the hero; after that the
+   page's own paper and grain show through, so there is no seam */
+.motion.work-stack .work[data-over-hero] .work__stage {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #F0EBE3;
+}
+
+/* ---------- phones: the heading, the stack, then the words ---------- */
+
+@media (max-width: 760px) {
+  .work-stack .work__stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: clamp(112px, 16svh, 136px) 20px max(24px, env(safe-area-inset-bottom));
+  }
+  .work-stack .work__lane { grid-column: 1; grid-row: 2; margin: 28px 0 8px; }
+  /* the words on the left, the round arrow on the right */
+  .pinfo {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 16px;
+    align-items: end;
+  }
+  .pinfo > :not(.pbtn) { grid-column: 1; }
+  .pinfo__kind { font-size: 11px; }
+  .pinfo__name { margin-top: 10px; font-size: 28px; }
+  .pinfo__line { margin-top: 8px; font-size: var(--t-body); max-width: none; }
+  .pbtn { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; --size: 48px; }
+  .pbtn__text { display: none; }
+  .work-stack .slot__peek { padding: 0 8px 0 24px; }
+  /* the name with its kind under it, smaller */
+  .work-stack .slot__peek-text { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .work-stack .slot__peek-name { font-size: var(--t-body); line-height: 1.25; }
+  .work-stack .slot__peek-kind { font-size: 12px; line-height: 1.3; max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pinfo, .pinfo[data-current] { transition: none; filter: none; }
+  .work-stack .slot__shot { transition: none; }
+}
 
 /* ---------- Spatial Key: under frosted glass ----------
    Frosted glass over the whole picture, edge to edge with no outline, so
@@ -196,546 +615,100 @@ a.card3__body:not([href]) { cursor: default; }
 .card3--locked:hover .card3__shackle,
 .card3--locked:focus-visible .card3__shackle { translate: 0 -34px; }
 
-/* ---------- the notes and the project index ---------- */
-
-.work__nav { display: none; }
-.work__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.work__list button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  font: inherit;
-  font-size: var(--t-small);
-  font-weight: 500;
-  line-height: 1;
-  color: rgba(36, 34, 31, 0.5);
-  cursor: pointer;
-  transition: color 0.3s ease, background 0.3s ease;
-}
-.work__list button:hover { color: var(--ink); }
-.work__list button:focus-visible,
-.work__step:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
-.work__list button[aria-current="true"] { color: var(--ink); background: rgba(216, 200, 180, 0.45); }
-.work__step {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--hair);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink);
-  font: 400 16px/1 var(--text);
-  cursor: pointer;
-  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
-}
-.work__step:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.work__step:disabled { opacity: 0.3; pointer-events: none; }
-
-.work__about { display: grid; }
-.about { grid-area: 1 / 1; }
-.about__cat {
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.about__lede {
-  margin-top: 8px;
-  font-size: var(--t-lead);
-  line-height: 1.5;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-.about__part {
-  margin-top: 10px;
-  font-size: var(--t-small);
-  line-height: 1.55;
-  color: rgba(36, 34, 31, 0.72);
-  text-wrap: pretty;
-}
-.about__part span {
-  margin-right: 6px;
-  font-size: var(--t-label);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.about__links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; }
-.about__private { margin-top: 12px; font-size: var(--t-small); color: var(--ink-soft); transition: color 0.3s ease; }
-.about__private.is-said { color: var(--terra); }
-
-.proj__link {
-  display: inline-flex;
-  gap: 6px;
-  padding: 4px 0;
-  font-size: var(--t-small);
-  font-weight: 500;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: rgba(36, 34, 31, 0.25);
-  text-underline-offset: 5px;
-  transition: text-decoration-color 0.25s ease;
-}
-.proj__link span[aria-hidden] { color: var(--terra); transition: transform 0.3s var(--ease-out); }
-.proj__link:hover { text-decoration-color: var(--terra); }
-.proj__link:hover span[aria-hidden] { transform: translate(2px, -2px); }
-.proj__link:focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; border-radius: 3px; }
-.proj__link--quiet { color: var(--ink-soft); font-weight: 400; }
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* ---------- swipe row (default: phones, reduced motion, no script) ---------- */
-
-.work { padding: clamp(80px, 12vh, 140px) 0 clamp(64px, 10vh, 120px); }
-.work__cards {
-  display: flex;
-  gap: 18px;
-  margin: 28px 0 0;
-  padding: 8px var(--edge) 18px;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--edge);
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.work__cards::-webkit-scrollbar { display: none; }
-.work__cards .card3 { flex: 0 0 min(84vw, 560px); scroll-snap-align: center; scroll-snap-stop: always; }
-.work__side { padding: 10px var(--edge) 0; }
-/* in the row, every project's notes are shown under the cards in order */
-.work__about { gap: 34px; grid-template-columns: 1fr; max-width: 40rem; }
-.about { grid-area: auto; }
-.about__cat::before { content: attr(data-name) " · "; color: var(--ink); }
-
-/* ---------- live: the stage sticks and the cards travel ---------- */
-
-/* one project's worth of scroll (js/projects.js eases the rest of the way
-   when the scroll stops between two) */
-.work { --work-step: 240px; }
-.work-live .work { padding: 0; height: calc(100svh + (var(--n, 5) - 1) * var(--work-step) + 24svh); }
-.work-live .work__stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-}
-.work-live .work__top { position: absolute; left: 0; right: 0; top: clamp(112px, 14vh, 150px); }
-.work-live .work__cards {
-  display: block;
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-.work-live .card3 {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--card-w, 640px);
-  transform:
-    translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%))
-    rotate(calc(var(--rz, 0) * 1deg)) scale(var(--s, 1));
-  filter: blur(calc(var(--blur, 0) * 1px));
-  opacity: var(--o, 1);
-  z-index: var(--z, 0);
-  will-change: transform, filter, opacity;
-}
-.work-live .card3[data-current] { pointer-events: auto; }
-/* the way in shows as the card comes into focus, following --f */
-.work-live .card3__cta {
-  opacity: calc((var(--f, 1) - 0.75) * 4);
-  translate: 0 calc((1 - var(--f, 1)) * 14px);
-}
-.work-live .card3__head { opacity: calc(0.35 + var(--f, 1) * 0.65); }
-
-/* the notes (left) and the index (right), under the gallery */
-.work-live .work__side {
-  position: absolute;
-  left: var(--edge);
-  right: var(--edge);
-  bottom: clamp(28px, 5vh, 52px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 40px;
-  padding: 0;
-}
-.work-live .work__nav {
-  order: 2;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: none;
-}
-.work-live .work__about { order: 1; gap: 0; max-width: min(44rem, 52vw); }
-.work-live .about { grid-area: 1 / 1; opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity 0.3s ease, translate 0.45s var(--ease-out), visibility 0s linear 0.3s; }
-.work-live .about[data-current] { opacity: 1; visibility: visible; translate: 0 0; transition: opacity 0.4s ease 0.06s, translate 0.55s var(--ease-out) 0.06s, visibility 0s; }
-.work-live .about__cat::before { content: none; }
-.work-live .about__part { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-/* tablets: a narrower index */
-@media (max-width: 1180px) {
-  .work-live .work__list button { padding: 7px 9px; font-size: var(--t-small); }
-  .work-live .work__about { max-width: 46vw; }
-}
-
-/* the row (phones and tablets): a quieter header over each card, the name
-   and under it what kind of work, in plain small type, not capitals */
-.work-row .card3__head { display: grid; justify-content: start; gap: 4px; margin-bottom: 12px; }
-.work-row .card3__name { font-size: var(--t-h3); }
-.work-row .card3__kind {
-  font-size: var(--t-small);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* the swipe row with the script: only the current project's notes */
-.work-row .about:not([data-current]) { display: none; }
-.work-row .about__cat::before { content: none; }
-
-/* ---------- the handover from the hero ----------
-   Roomy screens (.work-live): the carousel starts tucked under the end of
-   the hero: it reaches the top of the screen just as the camera arrives at
-   the laptop (hero progress 0.885, which js/hero.js timeline() puts
-   about 45svh before the end of its 360svh run, before its
-   end). It waits invisible there, then fades in exactly over the laptop
-   screen, which already shows its opening view (js/hero.js sets
-   --handover).
-   Phones (.work-row): the same idea. The section sits over the hero's
-   last screen (margin -100svh), so when the pin lets go its top is exactly
-   at the top of the screen. Until then its stage is held there, fixed
-   ([data-pinned], set by js/hero.js), so it fades in exactly over the
-   laptop screen, which shows the same view painted, and stays put while
-   the zoom finishes. When the hero ends, the stage drops back into the
-   page at the same spot and simply scrolls on. */
-.motion.work-live .work {
-  z-index: 5;
-  margin-top: calc(-100vh - 45vh);
-  margin-top: calc(-100svh - 45svh);
-}
-.motion.work-live .work[data-waiting] { visibility: hidden; }
-.motion.work-live .work { height: calc(100svh + (var(--n, 5) - 1) * var(--work-step) + 24svh + 30svh); }
-.motion.work-live .work__stage { opacity: var(--handover, 1); }
-/* a backdrop only while it covers the end of the hero; after that the
-   page's own paper and grain show through, so there is no seam */
-.motion.work-live .work[data-over-hero] .work__stage {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    #F0EBE3;
-}
-.motion.work-row .work {
-  position: relative;
-  z-index: 5;
-  margin-top: -100vh;
-  margin-top: -100svh;
-  padding-top: 0;
-}
-.motion.work-row .work[data-waiting] { visibility: hidden; }
-.motion.work-row .work__stage {
-  padding-top: clamp(124px, 17vh, 160px);
-  opacity: var(--handover, 1);
-}
-.motion.work-row .work[data-pinned] .work__stage {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  min-height: 100vh;
-  min-height: 100svh;
-}
-.motion.work-row .work[data-over-hero] .work__stage {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--paper);
-}
-
-/* phones with motion (.work-rowdrive, js/projects.js): the heading and the
-   row stick in the middle of the screen while the page's scroll slides the
-   row; only that block sticks (--stage-h, measured), so About follows right
-   under it, with no empty paper. The section is just tall enough for the
-   ride: (100svh + the block) / 2, plus --work-step per project after the first.
-   The row doesn't snap by itself (the script settles a swipe on a project). */
-.motion.work-rowdrive .work {
-  height: calc((100svh + var(--stage-h, 100svh)) / 2 + (var(--n, 5) - 1) * var(--work-step));
-  padding-bottom: 0;
-}
-.motion.work-rowdrive .work__stage,
-.motion.work-rowdrive .work[data-pinned] .work__stage {
-  top: calc((100svh - var(--stage-h, 100svh)) / 2);
-  display: flex;
-  flex-direction: column;
-  height: auto;
-  min-height: 0;
-  padding-top: 64px;
-  padding-bottom: 24px;
-}
-.motion.work-rowdrive .work__stage { position: sticky; }
-/* held by the hero, the block is the same size in the same spot (so the lens
-   lines up), and a full-screen sheet of paper behind it covers the hero */
-.motion.work-rowdrive .work[data-over-hero] .work__stage { background: none; }
-.motion.work-rowdrive .work[data-over-hero] .work__stage::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 0;
-  right: 0;
-  top: calc((var(--stage-h, 100svh) - 100svh) / 2);
-  height: 100vh;
-  height: 100svh;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.14 0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--paper);
-}
-.motion.work-rowdrive .work__cards { scroll-snap-type: none; }
-.motion.work-rowdrive.work-rowlens .work__cards {
-  padding-left: calc((100% - min(78vw, 460px)) / 2);
-  padding-right: calc((100% - min(78vw, 460px)) / 2);
-  padding-bottom: 28px;
-}
-.motion.work-rowdrive.work-rowlens .work__cards .card3 { flex-basis: min(78vw, 460px); }
-/* where you are among the projects: a dot each, the current one a terracotta dash */
-.work__dots { display: none; }
-.motion.work-rowdrive .work__dots {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 4px;
-}
-.work__dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(36, 34, 31, 0.18);
-  transition: width 0.35s var(--ease-out), background 0.3s ease;
-}
-.work__dots i[data-on] { width: 20px; background: var(--terra); }
-
-/* phones: a smaller way in, so the screen stays the thing you see */
-@media (max-width: 760px) {
-  .card3__cta { padding: 8px 12px 9px; font-size: var(--t-label); }
-  .card3__head { margin-bottom: 10px; }
-  /* a plain swipe row (js/projects.js): flat cards, each snapping to the
-     middle with the next one peeking in */
-  .work-row .work__cards {
-    gap: 12px;
-    padding-left: calc((100% - 82vw) / 2);
-    padding-right: calc((100% - 82vw) / 2);
-    scroll-padding: 0;
-  }
-  .work-row .work__cards .card3 { flex-basis: 82vw; }
-
-  /* no dots on phones: the cards peeking in at the sides say there's more */
-  .work-row .work__dots,
-  .motion.work-rowdrive .work__dots { display: none; }
-  /* no drop shadow: the row scrolls sideways, which clips it to a hard
-     grey edge under the cards */
-  .work-row .card3__body { box-shadow: 0 0 0 1px rgba(36, 34, 31, 0.07); }
-  /* with the hero's handover: one full screen of paper, the gallery in its
-     middle, so nothing of the laptop shows through under the row */
-  .motion.work-row:not(.work-rowdrive) .work__stage {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 100vh;
-    min-height: 100svh;
-    padding-top: 72px;
-    padding-bottom: 24px;
-    background: var(--paper);
-  }
-}
-
-/* ---------- the lens (WebGL, js/projects.js) ----------
-   The canvas behind draws the cards, bent and blurred by where they are on
-   the screen. The page's own cards lie flat over it, see-through, for the
-   links, keyboard focus, the header line and the way in. */
-.work__lens {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.work-lens .card3__body { background: transparent; box-shadow: none; }
-.work-lens .card3__body > :not(.card3__cta) { visibility: hidden; }
-/* opened from disk, a picture the lens couldn't read shows as itself */
-.work-lens .card3__body > .card3__shot.is-own { visibility: visible; }
-.work-lens .card3 { filter: none; }
-/* only the card in focus shows its header line and its way in */
-.work-lens .card3__head { opacity: calc((var(--f, 1) - 0.75) * 4); }
-
-/* phones (.work-rowlens): the same lens over the swipe row. Narrower cards,
-   centred, so the neighbours show at the sides, curving away; the canvas
-   sits behind the row (js/projects.js places it), the row's cards lie flat
-   and see-through on top for the links and the swipe itself. */
-.work-rowlens .work__stage { position: relative; }
-.work-rowlens .work__cards {
-  position: relative;
-  gap: 12px;
-  padding-left: calc((100% - min(70vw, 460px)) / 2);
-  padding-right: calc((100% - min(70vw, 460px)) / 2);
-  scroll-padding: 0;
-  padding-top: 24px;
-  padding-bottom: 48px;
-}
-.work-rowlens .work__cards .card3 { flex-basis: min(70vw, 460px); }
-.work-rowlens .card3__head { opacity: clamp(0, calc((var(--f, 1) - 0.5) * 2), 1); transition: none; }
-.work-rowlens .card3__cta { opacity: clamp(0, calc((var(--f, 1) - 0.6) * 2.5), 1); }
-
-/* over the gallery the header keeps its paper tint, without the stacked
-   blur (costly over cards that move every frame; only paper is there) */
-.work-pinned .dock__blur i { display: none; }
-
-/* ---------- Spatial Key's card (js/projects.js) ----------
-   Over the projects, which stay where they are underneath. */
+/* ---------- the small card over the page: Spatial Key (js/projects.js)
+   and "walk me through it" on the case studies (js/case.js) ----------
+   One card for both. Plain paper, everything on one left edge: a small
+   label, the title, a line, the two ways to reach me and the address. */
 html:has(.keycard[open]) { overflow: hidden; }
 .keycard {
-  width: min(400px, calc(100vw - 32px));
+  width: min(420px, calc(100vw - 32px));
   max-width: none;
   margin: auto;
-  padding: 36px 32px 26px;
+  padding: 26px 28px 24px;
   border: 0;
-  border-radius: 22px;
-  background: linear-gradient(to bottom, #F6F1E8, #EEE6DA);
+  border-radius: 18px;
+  background: #F6F2EB;
   color: var(--ink);
-  text-align: center;
-  box-shadow: 0 40px 90px -40px rgba(20, 16, 12, 0.6);
+  text-align: left;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 30px 70px -30px rgba(20, 16, 12, 0.55);
   outline: none;
 }
-.keycard::backdrop {
-  background: rgba(36, 34, 31, 0.5);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-.keycard[open] { animation: keycard-in 0.45s var(--ease-out); }
+.keycard::backdrop { background: rgba(30, 27, 24, 0.42); }
+.keycard[open] { animation: keycard-in 0.4s var(--ease-out); }
 .keycard[open]::backdrop { animation: keycard-fade 0.3s ease; }
-@keyframes keycard-in { from { opacity: 0; translate: 0 14px; scale: 0.97; } }
+@keyframes keycard-in { from { opacity: 0; translate: 0 10px; } }
 @keyframes keycard-fade { from { opacity: 0; } }
 .keycard__close {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 34px;
-  height: 34px;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 8px;
   background: transparent;
   color: var(--ink-soft);
-  font: inherit;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
-.keycard__close:hover { background: rgba(36, 34, 31, 0.07); color: var(--ink); }
-.keycard__lock {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 18px;
-  border-radius: 50%;
-  background: rgba(182, 106, 75, 0.12);
-  color: var(--terra);
+.keycard__close svg { width: 1em; height: 1em; }
+.keycard__close:hover { background: rgba(36, 34, 31, 0.06); color: var(--ink); }
+.keycard__kind {
+  margin: 0 40px 0 0;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--ink-soft);
 }
-.keycard__lock svg { width: 40%; height: auto; overflow: visible; }
-/* the lock opens as the card does */
-.keycard__shackle { transform-box: fill-box; transform-origin: 100% 100%; }
-.keycard[open] .keycard__shackle { animation: keycard-unlock 0.6s var(--ease-out) 0.25s both; }
-@keyframes keycard-unlock { to { transform: translateY(-38px) rotate(24deg); } }
 .keycard__title {
+  margin-top: 14px;
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--t-h3);
+  font-size: clamp(26px, 2.2vw, 30px);
   line-height: 1.1;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .keycard__line { margin-top: 8px; font-size: var(--t-body); line-height: 1.5; color: var(--ink-soft); }
-.keycard__actions { display: flex; justify-content: center; gap: 10px; margin-top: 24px; }
+.keycard__actions { display: flex; gap: 10px; margin-top: 24px; }
 .keycard__btn {
   flex: 1;
-  padding: 12px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 14px;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1px rgba(36, 34, 31, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(36, 34, 31, 0.18);
   color: var(--ink);
   font-size: var(--t-small);
   font-weight: 500;
   line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
+  transition: background 0.3s var(--ease-out), box-shadow 0.3s ease;
 }
-.keycard__btn:hover { background: rgba(255, 255, 255, 0.55); }
+.keycard__btn span { display: inline-flex; }
+.keycard__btn:hover { background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px rgba(36, 34, 31, 0.3); }
 .keycard__btn--main { background: var(--ink); box-shadow: none; color: #F6F1E8; }
-.keycard__btn--main:hover { background: var(--terra); }
-.keycard__address { margin-top: 14px; font-size: var(--t-small); color: var(--ink-soft); user-select: all; }
+.keycard__btn--main:hover { background: #000; box-shadow: none; }
+.keycard__address {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(36, 34, 31, 0.1);
+  font-size: var(--t-small);
+  color: var(--ink-soft);
+  user-select: all;
+}
 .keycard a:focus-visible, .keycard button:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .keycard[open], .keycard[open]::backdrop { animation: none; }
-  .keycard[open] .keycard__shackle { animation: none; transform: translateY(-38px) rotate(24deg); }
 }
 
-/* ---------- "Scroll down": the page goes on below ----------
-   Shown once the last project is in focus (data-end, js/projects.js). The
-   words and the chevron under them stay still. On roomy
-   screens it sits at the foot of the stage; in the row (tablets, phones)
-   it follows the dots. */
-.work__hint {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin: 22px auto 0;
-  font-size: var(--t-small);
-  line-height: 1;
-  color: #24221F;
-  text-align: center;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
-}
-.work[data-end] .work__hint {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.5s ease 0.15s, visibility 0s;
-}
-.work__hint-arrow { display: block; width: 14px; height: 14px; }
-.work-live .work__hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(24px, 4.5svh, 44px);
-  margin: 0;
-}
+

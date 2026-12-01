@@ -13,7 +13,7 @@
 //
 // Timeline (progress, mapped from the scroll by timeline() below):
 //   0.03 – 0.20   the name rolls up and out
-//   0.09 – 0.27   the roles roll in, the introduction rises in
+//   0.09 – 0.27   the roles roll in, the one-liner pops out of your head
 //   0.27 – 0.40   hold
 //   0.40 – 0.48   the roles and introduction leave
 //   0.46 – 0.66   the camera swings round behind you        (js/scene.js)
@@ -44,7 +44,6 @@ initAbout();
 
   let motion = root.classList.contains("motion");
   const mobile = matchMedia("(max-width: 760px)").matches;
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const seg = (p, a, b) => clamp01((p - a) / (b - a));
@@ -55,8 +54,8 @@ initAbout();
   await Promise.race([
     Promise.all([
       document.fonts.load('400 100px "PP Fragment Glare"'),
-      document.fonts.load('400 16px "DM Sans"'),
-      document.fonts.load('500 16px "DM Sans"'),
+      document.fonts.load('400 16px "Manrope"'),
+      document.fonts.load('500 16px "Manrope"'),
     ]),
     new Promise((r) => setTimeout(r, 3000)),
   ]);
@@ -115,7 +114,10 @@ initAbout();
     });
     // the introduction pops out of your head with the roles, and closes as
     // they leave (the motion is a CSS transition, so it is smooth at any speed)
-    intro.classList.toggle("is-open", p > 0.17 && p < 0.41);
+    const saying = p > 0.17 && p < 0.41;
+    intro.classList.toggle("is-open", saying);
+    // and you wink as you say it
+    if (scene && scene.setWink(saying)) dirty = true;
 
     // the laptop's screen is a painted copy of the projects: paint it once
     // more as the camera heads for it, so it matches the cards exactly as
@@ -345,12 +347,7 @@ initAbout();
       visible ? start() : stop();
     }).observe(hero);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-    if (finePointer) {
-      window.addEventListener("pointermove", (e) => {
-        pointer.tx = (e.clientX / innerWidth) * 2 - 1;
-        pointer.ty = (e.clientY / innerHeight) * 2 - 1;
-      }, { passive: true });
-    }
+    // (no pointer parallax: the desk holds still under the mouse)
     // a jump skips the sequence: the eased progress goes straight to where
     // the scroll now is, or the scene would play its way over; the next
     // frame draws it, before the crossfade shows it

@@ -145,24 +145,31 @@ function buildAvatar() {
   const head = new THREE.Group();
   head.position.set(0, HEAD_Y, 0);
   head.add(roundCylinder(0.62, 1.22, 0.24, LOOK.skin));
-  // the classic face, wrapped onto the front of the head
-  const face = canvasTexture(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#1E1B19";
-    for (const x of [w * 0.43, w * 0.57]) {
-      ctx.beginPath();
-      ctx.ellipse(x, h * 0.4, w * 0.018, h * 0.075, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = "#1E1B19";
+  // the classic face, wrapped onto the front of the head; and the same
+  // face winking (one eye closed in a happy curve, a slightly wider smile),
+  // for the moment the one-liner pops out of your head (js/hero.js)
+  const drawFace = (wink) => canvasTexture(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = ctx.strokeStyle = "#1E1B19";
     ctx.lineWidth = w * 0.016;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc(w * 0.5, h * 0.5, w * 0.075, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.ellipse(w * 0.43, h * 0.4, w * 0.018, h * 0.075, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    if (wink) ctx.arc(w * 0.57, h * 0.44, w * 0.026, Math.PI * 1.12, Math.PI * 1.88);
+    else ctx.ellipse(w * 0.57, h * 0.4, w * 0.018, h * 0.075, 0, 0, Math.PI * 2);
+    if (wink) ctx.stroke();
+    else ctx.fill();
+    ctx.beginPath();
+    if (wink) ctx.arc(w * 0.505, h * 0.48, w * 0.082, Math.PI * 0.16, Math.PI * 0.84);
+    else ctx.arc(w * 0.5, h * 0.5, w * 0.075, Math.PI * 0.2, Math.PI * 0.8);
     ctx.stroke();
   });
+  const face = drawFace(false), winkFace = drawFace(true);
+  const faceMat = new THREE.MeshStandardMaterial({ map: face, transparent: true, roughness: 0.7, depthWrite: false });
   const faceMesh = new THREE.Mesh(
     new THREE.CylinderGeometry(0.625, 0.625, 1.0, 48, 1, true, -Math.PI / 2, Math.PI),
-    new THREE.MeshStandardMaterial({ map: face, transparent: true, roughness: 0.7, depthWrite: false })
+    faceMat
   );
   head.add(faceMesh);
   longHair(head);
@@ -189,7 +196,15 @@ function buildAvatar() {
     leg.rotation.x = -Math.PI / 2;
     g.add(leg);
   }
-  return { group: g, head, torso, arms };
+  let winking = false;
+  const setWink = (on) => {
+    if (on === winking) return false;
+    winking = on;
+    faceMat.map = on ? winkFace : face;
+    faceMat.needsUpdate = true;
+    return true;
+  };
+  return { group: g, head, torso, arms, setWink };
 }
 
 /* ---------- the footer's meditating you ----------
@@ -811,9 +826,7 @@ export function createScene(canvas, { mobile = false, screenCanvas }) {
       const t = ease(seg(p, 0.0, 0.4));
       cam.pos.lerpVectors(k[0].pos, k[1].pos, t);
       cam.target.lerpVectors(k[0].target, k[1].target, t);
-      // a little parallax with the pointer while the type is on screen
-      cam.pos.x += pointer.x * 0.6;
-      cam.pos.y -= pointer.y * 0.35;
+      // (no pointer parallax: the desk holds still under the mouse)
     } else if (p < T.dolly[0]) {
       const t = ease(seg(p, T.orbit[0], T.orbit[1]));
       curve.getPoint(t, cam.pos);
@@ -907,6 +920,8 @@ export function createScene(canvas, { mobile = false, screenCanvas }) {
     timeline: T,
     finalScreenRect,
     headPoint,
+    // a wink while the one-liner is out (true when it changed)
+    setWink: (on) => avatar.setWink(on),
     dispose() {
       renderer.dispose();
       scene.traverse((o) => {

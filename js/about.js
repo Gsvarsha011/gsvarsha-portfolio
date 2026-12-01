@@ -5,9 +5,9 @@
 //            rises to the top as your portrait comes up, your character
 //            steps in (and waves, and looks at the pointer) and a few lines
 //            about you appear. The photo comes into focus once it's up.
-//   kit      one sentence; when it comes into view three cursors fly in with
-//            the logos, the words part to make room, and each logo drops in
-//            beside its name. Plays by itself, once per visit.
+//   kit      one sentence; when it comes into view its lines come out of a
+//            blur one after another, then the words part and each logo
+//            pops in beside its name. Plays by itself, once per visit.
 //   beyond   a bento of tiles that rise in once: photographs and artwork
 //            filled from the lists in index.html, each opening the gallery
 //            at its picture (full size, ← → and close); On repeat, which
@@ -144,7 +144,7 @@ function initStory(section, me, reduce) {
         const d = k * 0.014;
         const inn = outCubic(span(p, ia + d, ib + d));
         const out = oa === null ? 0 : inOut(span(p, oa + d, ob + d));
-        w.style.transform = `translate3d(0, ${((1 - inn) * 112 - out * 112).toFixed(2)}%, 0)`;
+        w.style.transform = `translate3d(0, ${((1 - inn) * 140 - out * 140).toFixed(2)}%, 0)`;
       });
       line.style.visibility = p < ia - 0.02 || (oa !== null && p > ob + 0.06) ? "hidden" : "";
     });
@@ -183,123 +183,26 @@ function initStory(section, me, reduce) {
 }
 
 // =====================================================================
-// Toolset: a sentence, and three cursors that bring the logos in
+// Toolset: a sentence that comes into focus, then its logos pop in
 // =====================================================================
-// It plays by itself, on a clock, when the section comes into view: each
-// cursor flies in from its own edge carrying a logo; as it nears, the
-// logo's place in the sentence opens and pushes the words apart; it drops
-// the logo in, goes back for the next, and leaves when it's done.
+// When the sentence comes into view its lines come out of a blur one after
+// another; then, in reading order, each logo's place opens up in the line
+// and the logo pops into it. The timing is all CSS (css/about.css): this
+// only numbers the lines and logos and starts it, once per visit.
 function initKit(reduce) {
   const section = document.querySelector("[data-kit]");
   if (!section) return;
-  const stage = section.querySelector("[data-kit-stage]");
   const line = section.querySelector("[data-kit-line]");
-  const chips = [...line.querySelectorAll("[data-chip]")];
-  const cursors = [...section.querySelectorAll("[data-kit-cursor]")];
   if (reduce.matches || !("IntersectionObserver" in window)) return;
+  line.querySelectorAll(".kit__row").forEach((r, i) => r.style.setProperty("--r", i));
+  line.querySelectorAll("[data-chip]").forEach((c, i) => c.style.setProperty("--c", i));
   section.classList.add("is-live");
-
-  // a copy of each logo to carry
-  const flies = chips.map((c) => {
-    const f = document.createElement("span");
-    f.className = "kit__fly";
-    f.setAttribute("aria-hidden", "true");
-    f.hidden = true;
-    f.append(...[...c.childNodes].map((n) => n.cloneNode(true)));
-    stage.append(f);
-    return f;
-  });
-
-  // who brings what (chip numbers in sentence order: Figma 0, Framer 1,
-  // Claude 2, Illustrator 3, Photoshop 4, Cursor 5, Premiere Pro 6), and
-  // when each cursor sets off (seconds)
-  const PLAN = [
-    { cursor: 0, delay: 0, chips: [0, 1, 5] }, // Designer, from the left
-    { cursor: 1, delay: 0.45, chips: [2, 6] }, // Thinker, from the top right
-    { cursor: 2, delay: 0.9, chips: [3, 4] }, // Maker, from below
-  ];
-  const TRAVEL = 1.15, DROP = 0.25, BACK = 0.75, TRIP = TRAVEL + DROP + BACK;
-  const END = Math.max(...PLAN.map((pl) => pl.delay + pl.chips.length * TRIP)) + 0.2;
-  const home = (i, w, h) => [[-60, h * 0.42], [w + 60, h * 0.18], [w * 0.62, h + 60]][i];
-
-  let t0 = 0, raf = 0, played = false;
-  const mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
-
-  function frame(now) {
-    raf = 0;
-    const t = Math.max(0, (now - t0) / 1000);
-    const box = stage.getBoundingClientRect();
-    const size = parseFloat(getComputedStyle(line).fontSize) * 1.08;
-    stage.style.setProperty("--chip", `${size}px`);
-    const off = size * 0.5 + 4; // the cursor's tip sits up and to the left of what it carries
-    const centre = (el) => {
-      const r = el.getBoundingClientRect();
-      return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2];
-    };
-    const putFly = (f, [x, y], scale) => {
-      f.hidden = false;
-      f.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    };
-    const putCursor = (c, [x, y], o) => {
-      c.style.transform = `translate3d(${(x - off).toFixed(1)}px, ${(y - off).toFixed(1)}px, 0)`;
-      c.style.opacity = o.toFixed(3);
-    };
-
-    PLAN.forEach((pl) => {
-      const c = cursors[pl.cursor];
-      const start = home(pl.cursor, box.width, box.height);
-      const local = t - pl.delay;
-      // what's already done is done, whatever the frame rate
-      pl.chips.forEach((ci, k) => {
-        if (local >= k * TRIP + TRAVEL + DROP * 0.6) {
-          chips[ci].classList.add("is-open", "is-in");
-          flies[ci].hidden = true;
-        }
-      });
-      if (local < 0) { putCursor(c, start, 0); return; }
-      const k = Math.floor(local / TRIP);
-      if (k >= pl.chips.length) { putCursor(c, start, 0); return; }
-      const u = local - k * TRIP;
-      const ci = pl.chips[k];
-      const chip = chips[ci], fly = flies[ci];
-      const target = centre(chip);
-      const fadeIn = k === 0 ? Math.min(1, local / 0.25) : 1;
-      if (u < TRAVEL) {
-        const e = inOut(u / TRAVEL);
-        const pos = mix(start, target, e);
-        pos[1] -= Math.sin(Math.PI * e) * size * 1.6; // a little arc
-        if (e > 0.55) chip.classList.add("is-open"); // make room as it nears
-        putFly(fly, pos, 1.12);
-        putCursor(c, pos, fadeIn);
-      } else if (u < TRAVEL + DROP) {
-        chip.classList.add("is-open");
-        const d = (u - TRAVEL) / DROP;
-        if (d < 0.6) putFly(fly, target, 1.12 - 0.12 * outCubic(d / 0.6));
-        putCursor(c, target, 1);
-      } else {
-        const e = inOut((u - TRAVEL - DROP) / BACK);
-        const last = k === pl.chips.length - 1;
-        putCursor(c, mix(target, start, e), last ? 1 - e : 1);
-      }
-    });
-
-    if (t < END) raf = requestAnimationFrame(frame);
-  }
-
-  function play() {
-    if (played) return;
-    played = true;
-    t0 = performance.now();
-    raf = requestAnimationFrame(frame);
-  }
-
-  // plays once per visit, when the sentence is well in view (a reload or a
-  // new visit plays it again)
   new IntersectionObserver((es, io) => {
     if (!es[es.length - 1].isIntersecting) return;
-    play();
+    // a frame later, so the start state is painted before it changes
+    requestAnimationFrame(() => requestAnimationFrame(() => section.classList.add("is-in")));
     io.disconnect();
-  }, { threshold: 0.6 }).observe(line);
+  }, { threshold: 0.5 }).observe(line);
 }
 
 // =====================================================================

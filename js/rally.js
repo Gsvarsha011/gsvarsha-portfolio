@@ -20,9 +20,7 @@
   const canvas = root.querySelector("[data-court]");
   const ctx = canvas.getContext("2d");
   const stage = root.querySelector("[data-stage]");
-  const panel = root.querySelector("[data-panel]");
-  const panelTitle = root.querySelector("[data-panel-title]");
-  const startBtn = root.querySelector("[data-start]");
+  const help = root.querySelector("[data-help]");
   const msg = root.querySelector("[data-msg]");
   const scoreYou = root.querySelector("[data-score-you]");
   const scoreGS = root.querySelector("[data-score-gs]");
@@ -38,7 +36,8 @@
   const P = {
     paper: "#F3EFE7", ink: "#24221F", terra: "#B66A4B", sand: "#D8C8B4", white: "#FFFFFF",
     wall: "#EEE6DA", wall2: "#E7DCCC", base: "#D9CAB5",
-    floor: "#DED0BC", court: "#C7A58A", courtDark: "#B99479",
+    floor: "#DCC3A0", plank: "rgba(120,82,48,0.10)", court: "#93A68F", courtDark: "#7F917C",
+    band: "#D9B9A0", panel: "#DCC6A8", board: "#2E2A26",
     skinGS: "#B8835F", hairGS: "#2C2420", shirtGS: "#B66A4B", shortsGS: "#3A3532",
     skinYou: "#C99470", hairYou: "#4A3A30", shortsYou: "#5A524B",
   };
@@ -73,6 +72,9 @@
   const FONT = {
     G: "011100101101011", S: "011100010001110", Y: "101101010010010",
     O: "010101101101010", U: "101101101101111", "!": "010010010000010", "?": "110001010000010",
+    0: "111101101101111", 1: "010110010010111", 2: "111001111100111", 3: "111001111001111",
+    4: "101101111001001", 5: "111100111001111", 6: "111100111101111", 7: "111001001001001",
+    8: "111101111101111", 9: "111101111001111",
   };
   function text(str, x, y, c) {
     let cx = Math.round(x);
@@ -83,6 +85,15 @@
     }
   }
   const textWidth = (s) => s.length * 4 - 1;
+  // the same font, each pixel drawn n × n (the scoreboard's digits)
+  function bigText(str, x, y, c, n) {
+    let cx = Math.round(x);
+    for (const ch of str) {
+      const g = FONT[ch];
+      if (g) for (let i = 0; i < 15; i++) if (g[i] === "1") rect(cx + (i % 3) * n, y + Math.floor(i / 3) * n, n, n, c);
+      cx += 4 * n;
+    }
+  }
 
   /* ---------- the court ---------- */
 
@@ -99,24 +110,23 @@
   (function drawBackground() {
     const b = bg.getContext("2d");
     const R1 = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(x, y, w, h); };
+    // the hall: a plain wall, a painted band at shoulder height, and wood
+    // panelling from there down to the skirting
     R1(0, 0, C.W, C.H, P.wall);
-    // the wall's two tones, ordered-dithered where they meet
-    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-    for (let y = 70; y < BACK - 8; y++) {
-      const t = (y - 70) / (BACK - 78);
-      for (let x = 0; x < C.W; x++) if (BAYER[(y & 3) * 4 + (x & 3)] / 16 < t) { b.fillStyle = P.wall2; b.fillRect(x, y, 1, 1); }
-    }
-    // a quiet window of light, high on the wall
-    for (let i = 0; i < 3; i++) {
-      R1(34 + i * 17, 22, 13, 24, "rgba(255,255,255,0.3)");
-      R1(34 + i * 17, 33, 13, 1, "rgba(36,34,31,0.07)");
-      R1(40 + i * 17, 22, 1, 24, "rgba(36,34,31,0.07)");
-    }
-    // skirting and floor
+    const BAND = 82, PANEL = 88;
+    R1(0, BAND, C.W, 5, P.band);
+    R1(0, BAND + 5, C.W, 1, "rgba(36,34,31,0.10)");
+    R1(0, PANEL, C.W, BACK - 8 - PANEL, P.panel);
+    R1(0, PANEL, C.W, 1, "rgba(255,255,255,0.45)");
+    for (let x = 11; x < C.W; x += 22) R1(x, PANEL + 1, 1, BACK - 9 - PANEL, "rgba(120,82,48,0.12)");
+    // skirting, then a floor of long planks
     R1(0, BACK - 8, C.W, 3, P.base);
     R1(0, BACK - 8, C.W, 1, "rgba(36,34,31,0.18)");
     R1(0, BACK - 5, C.W, C.H - BACK + 5, P.floor);
-    for (let y = BACK - 4; y < C.H; y += 3) for (let x = (y * 5) % 9; x < C.W; x += 9) { b.fillStyle = "rgba(36,34,31,0.04)"; b.fillRect(x, y, 1, 1); }
+    for (let y = BACK - 3, row = 0; y < C.H; y += 3, row++) {
+      R1(0, y, C.W, 1, P.plank);
+      for (let x = (row * 37) % 61; x < C.W; x += 61) R1(x, y - 2, 1, 2, P.plank);
+    }
     // the court mat
     for (let y = BACK; y <= FRONT; y++) {
       b.fillStyle = y > FRONT - 2 ? P.courtDark : P.court;
@@ -135,6 +145,11 @@
     }
     for (let x = edgeL(BACK); x < edgeR(BACK); x++) px(x, BACK, c);
     for (let x = edgeL(FRONT); x < edgeR(FRONT); x++) px(x, FRONT, c);
+    // the centre line down each half, and the doubles' long service lines
+    const mid = Math.round((BACK + FRONT) / 2);
+    for (let x = edgeL(mid); x < netX(mid) - 40; x++) px(x, mid, c);
+    for (let x = netX(mid) + 41; x < edgeR(mid); x++) px(x, mid, c);
+    for (let y = BACK; y <= FRONT; y++) { px(edgeL(y) + 9, y, c); px(edgeR(y) - 10, y, c); }
     if (hover > 0.01) {
       ctx.globalAlpha = 0.25 * hover;
       for (let x = edgeL(FRONT); x < edgeR(FRONT); x++) px(x, FRONT + 1, P.ink);
@@ -161,6 +176,24 @@
       rect(netX(FRONT) - 1, FRONT - C.NET_H, 2, C.NET_H, P.ink);
       rect(netX(FRONT) - 2, FRONT - 1, 4, 2, P.ink);
     }
+  }
+
+  /* ---------- the scoreboard ----------
+     Hung on the wall on two wires, like a hall's: you on the left, GS on
+     the right, as on the court. */
+  function drawBoard() {
+    const W = 64, H = 24, x = Math.round(C.W / 2 - W / 2), y = 12;
+    rect(x + 8, 0, 1, y, "rgba(36,34,31,0.22)");
+    rect(x + W - 9, 0, 1, y, "rgba(36,34,31,0.22)");
+    rect(x, y + 1, W, H, "rgba(36,34,31,0.12)"); // its shadow on the wall
+    rect(x, y, W, H, P.board);
+    rect(x, y, W, 1, "rgba(255,255,255,0.12)");
+    rect(x + W / 2, y + 4, 1, H - 8, "rgba(255,255,255,0.14)");
+    text("YOU", x + 16 - textWidth("YOU") / 2, y + 3, "rgba(243,239,231,0.7)");
+    text("GS", x + W - 16 - textWidth("GS") / 2, y + 3, "#D98E6E");
+    const you = String(g.score.you), gs = String(g.score.gs);
+    bigText(you, x + 16 - (you.length * 8 - 2) / 2, y + 11, P.paper, 2);
+    bigText(gs, x + W - 16 - (gs.length * 8 - 2) / 2, y + 11, "#E39A78", 2);
   }
 
   /* ---------- the players ---------- */
@@ -315,7 +348,17 @@
     for (let i = fx.length - 1; i >= 0; i--) {
       const e = fx[i];
       e.t += dt;
-      if (e.type === "hit") {
+      if (e.type === "smash") {
+        // a bigger, longer burst, in terracotta
+        const a = 1 - e.t / 0.28;
+        if (a <= 0) { fx.splice(i, 1); continue; }
+        const r = 3 + e.t * 46;
+        for (let k = 0; k < 10; k++) {
+          const th = (k / 10) * Math.PI * 2 + 0.2;
+          px(e.x + Math.cos(th) * r, e.y + Math.sin(th) * r, `rgba(182,106,75,${a})`);
+          px(e.x + Math.cos(th) * r * 0.6, e.y + Math.sin(th) * r * 0.6, `rgba(182,106,75,${a * 0.5})`);
+        }
+      } else if (e.type === "hit") {
         const a = 1 - e.t / 0.16;
         if (a <= 0) { fx.splice(i, 1); continue; }
         const r = 2 + e.t * 30;
@@ -358,12 +401,35 @@
     scoreYou.textContent = g.score.you;
     scoreGS.textContent = g.score.gs;
   }
-  function showPanel(title, button) {
-    panelTitle.textContent = title;
-    startBtn.textContent = button;
-    panel.hidden = false;
+  // the one line under the court: how to start, or how to play
+  const startLine = (again) => {
+    const how = coarse.matches ? "Tap Hit or the court" : "Press Space or click the court";
+    help.textContent = `${how} to ${again ? "play again" : "play"}.`;
+  };
+  const playLine = () => {
+    help.textContent = coarse.matches ? "Tap Hit to hit and serve. You move on your own, so just time it." : "Space to hit and serve. You move on your own, so just time it.";
+  };
+  // between matches: the result stays on the court, and the line says how
+  // to go again
+  function showResult(title) {
+    say(title, 1e9);
+    startLine(true);
     root.removeAttribute("data-playing");
-    if (root.open) fit();
+  }
+  // a fresh court, as when the game first opens (closing it ends a match:
+  // it always opens on a new one)
+  function reset() {
+    running = false;
+    paused = false;
+    pausedNote.hidden = true;
+    clearInput();
+    g = R.newGame();
+    g.server = "gs";
+    g.shuttle.held = "gs";
+    setScore();
+    say("");
+    startLine(false);
+    root.removeAttribute("data-playing");
   }
 
   function startMatch() {
@@ -371,12 +437,11 @@
     R.start(g);
     running = true;
     paused = false;
-    panel.hidden = true;
     pausedNote.hidden = true;
     root.setAttribute("data-playing", "");
+    say("");
+    playLine();
     setScore();
-    fit();
-
     game.focus({ preventScroll: true });
     wake();
   }
@@ -389,11 +454,12 @@
   function resume() {
     if (!running || !paused) return;
     paused = false;
-    pausedNote.hidden = true;
+    // focus the game before hiding the note: hiding the focused note first
+    // would read as focus leaving the game, and pause it again at once
     game.focus({ preventScroll: true });
+    pausedNote.hidden = true;
     wake();
   }
-  startBtn.addEventListener("click", startMatch);
 
   /* ---------- input ---------- */
 
@@ -406,6 +472,13 @@
   const active = () => root.open && running && !paused && game.contains(document.activeElement);
 
   function onKeyDown(e) {
+    // before a match (and after one), Space starts it
+    if (root.open && !running && KEYMAP[e.code] && !e.repeat && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      startMatch();
+      return;
+    }
+    if (root.open && paused && KEYMAP[e.code]) { e.preventDefault(); resume(); return; }
     if (!active()) return;
     const k = KEYMAP[e.code];
     if (!k) return;
@@ -424,12 +497,22 @@
   }
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
-  game.addEventListener("focusout", (e) => {
-    if (!game.contains(e.relatedTarget)) pause();
+  // a click elsewhere in the window keeps the match going (the game takes
+  // the keys back); only leaving the window or the tab pauses it
+  game.addEventListener("focusout", () => {
+    setTimeout(() => {
+      if (!running || paused || !root.open) return;
+      const a = document.activeElement;
+      if (game.contains(a)) return;
+      if (!document.hasFocus() || (a && a !== document.body && a !== root && !root.contains(a))) pause();
+      else if (!(a && a.matches && a.matches("[data-close]"))) game.focus({ preventScroll: true });
+    });
   });
+  addEventListener("blur", pause);
   canvas.addEventListener("pointerdown", (e) => {
-    if (paused) resume();
-    else if (running) {
+    if (!running) startMatch();
+    else if (paused) resume();
+    else {
       game.focus({ preventScroll: true });
       if (e.pointerType === "touch") tapped.add("swing"); // a tap on the court hits
     }
@@ -440,6 +523,7 @@
     const k = b.dataset.touch;
     const down = (e) => {
       e.preventDefault();
+      if (!running) { startMatch(); return; }
       if (paused) resume();
       touch[k] = true;
       if (b.setPointerCapture) b.setPointerCapture(e.pointerId);
@@ -521,7 +605,9 @@
 
   function handle(e) {
     if (e.type === "hit") {
-      addFx("hit", e.x, e.y);
+      addFx(e.shot === "smash" ? "smash" : "hit", e.x, e.y);
+      // a smash is called, so you see your own (GS's speak for themselves)
+      if (e.shot === "smash" && e.by === "you") say("Smash!", 0.8);
       if (msgTimer > 0 && g.rallyHits === 1) say("");
     }
     if (e.type === "net") netShake = 0.25;
@@ -536,9 +622,8 @@
       const close = g.score.you >= C.TO_WIN - 4;
       const title = e.winner === "you" ? "Okay, you’ve got game." : close ? "Rematch?" : "Told you I play.";
       setTimeout(() => {
-        say("");
-        showPanel(`${title} ${g.score.you}–${g.score.gs}`, "Play again");
-        startBtn.focus({ preventScroll: true });
+        showResult(`${title} ${g.score.you}–${g.score.gs}`);
+        game.focus({ preventScroll: true });
       }, 900);
     }
   }
@@ -548,6 +633,7 @@
     hover.amt += ((idle && hover.on ? 1 : 0) - hover.amt) * Math.min(1, dt * 8);
 
     ctx.drawImage(bg, 0, 0);
+    drawBoard();
     drawCourtLines(hover.amt);
     drawNet("back", netShake);
 
@@ -605,11 +691,16 @@
   function fit() {
     const full = root.clientHeight >= innerHeight - 2;
     const chrome = card.offsetHeight - stage.offsetHeight;
-    const roomH = (full ? root.clientHeight : innerHeight - 24) - chrome;
+    // a phone held upright: the width is what limits it (the card fills the
+    // screen, so its height says nothing about the room left)
+    const upright = full && innerHeight > innerWidth;
+    const roomH = upright ? Infinity : (full ? root.clientHeight : innerHeight * 0.86) - chrome;
     const avail = Math.min(holder.clientWidth, roomH * (C.W / C.H));
     const k = Math.min(4, Math.max(1, avail / C.W));
     stage.style.width = `${Math.floor(C.W * k)}px`;
     stage.style.height = `${Math.floor(C.H * k)}px`;
+    // the rows under the court line up with its edges
+    root.style.setProperty("--court-w", `${Math.floor(C.W * k)}px`);
   }
 
   function open() {
@@ -617,12 +708,14 @@
     root.showModal();
     fit();
     setScore();
+    if (!running) startLine(false);
     draw(0);
-    startBtn.focus({ preventScroll: true });
+    game.focus({ preventScroll: true });
     wake();
   }
+  // closing ends the match: next time it opens on a fresh court
   root.addEventListener("close", () => {
-    pause();
+    reset();
     hover.on = false;
   });
   root.querySelector("[data-close]").addEventListener("click", () => root.close());

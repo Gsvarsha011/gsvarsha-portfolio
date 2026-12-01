@@ -10,7 +10,7 @@
   <link rel="preload" href="../fonts/PPFragment-GlareRegular.otf" as="font" type="font/otf" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/projects.css">
   <link rel="stylesheet" href="../css/case.css">
@@ -84,7 +84,7 @@
           <p class="tag cs-head__eyebrow">Craft <span aria-hidden="true">·</span> Live website · PropVR</p>
           <h1>Designing and building the website for an AI studio for architects</h1>
           <div class="cs-head__intro"><p>Craft is PropVR&#x27;s AI creative studio for architecture, engineering and construction teams. Give it a project and a goal, and it plans and runs the renders, panoramas, videos and edits.</p><p>I designed and built its website straight in code with Claude and Cursor, with Figma where needed.</p></div>
-          
+        
         </div>
       </header>
       <div class="cs-body">
@@ -160,6 +160,7 @@
       </section>
       <section class="cs-sec" id="phone" aria-labelledby="phone-h">
         <h2 class="sec-head" id="phone-h" data-reveal><span class="tag sec-head__label">On a phone</span> <span class="sec-head__title">The same story on a small screen</span></h2>
+        <div class="prose" data-reveal><p>On a phone the sections stack in the same order, each still saying one thing. The comparison cards stack too, so they read top to bottom.</p></div>
         <figure class="plate" data-reveal>
           <div class="plate__mat phones" style="--n:4"><img class="plate__img" src="../assets/work/craft/sections/phone-hero.webp" alt="Craft on a phone: the opening, with the headline, two buttons and a render" width="1170" height="2532" loading="lazy" decoding="async"><img class="plate__img" src="../assets/work/craft/sections/phone-run.webp" alt="Craft on a phone: Describe the outcome, with the brief card and the plan" width="1170" height="2532" loading="lazy" decoding="async"><img class="plate__img" src="../assets/work/craft/sections/phone-why.webp" alt="Craft on a phone: Why use Craft, with the comparison cards stacked" width="1170" height="2532" loading="lazy" decoding="async"><img class="plate__img" src="../assets/work/craft/sections/phone-proof.webp" alt="Craft on a phone: Four things general image models get wrong, with the capabilities listed" width="1170" height="2532" loading="lazy" decoding="async"></div>
           
@@ -173,9 +174,12 @@
       </section>
       </div>
       </div>
-      <nav class="more" aria-labelledby="more-h" data-reveal>
-        <h2 class="tag more__title" id="more-h">More projects</h2>
-        <ul class="more__list"><li><a class="more__card" href="spatiallite.html"><span class="more__pic"><img class="" src="../assets/projects/spatiallite-thumb.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"></span><span class="more__text"><span class="more__name">SpatialLite</span><span class="more__kind">Product design · PropTech</span></span></a></li><li><a class="more__card" href="spacture-ai.html"><span class="more__pic"><img class="" src="../assets/projects/spacture-thumb.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span><span class="more__text"><span class="more__name">Spacture AI</span><span class="more__kind">Website redesign · AI</span></span></a></li><li><a class="more__card" href="flex-academy.html"><span class="more__pic"><img class="" src="../assets/projects/flex-thumb.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span><span class="more__text"><span class="more__name">Flex Academy</span><span class="more__kind">Website design</span></span></a></li><li><a class="more__card more__card--locked" href="#contact" aria-label="Spatial Key is a private project. Connect to have a look"><span class="more__pic"><img class="" src="../assets/projects/spatial-key-thumb.webp" alt="" width="1672" height="941" loading="lazy" decoding="async"><span class="more__seal" aria-hidden="true"><span class="more__lock"><svg viewBox="0 0 256 256" fill="currentColor" focusable="false"><path class="more__shackle" d="M80,80V56a48,48,0,0,1,96,0V80H160V56a32,32,0,0,0-64,0V80Z"/><path d="M48,80H208a16,16,0,0,1,16,16V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V96A16,16,0,0,1,48,80Z"/></svg></span></span></span><span class="more__text"><span class="more__name">Spatial Key</span><span class="more__kind">Private project</span></span></a></li></ul>
+      <nav class="next" aria-label="Next project">
+        <a class="next__link" href="flex-academy.html">
+          <span class="next__label">Next project</span>
+          <span class="next__name">Flex Academy<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg></span>
+          <span class="next__kind">Website design</span>
+        </a>
       </nav>
     </article>
     </div>
@@ -218,10 +222,19 @@
               <span class="fchip__b" aria-hidden="true" data-email-text></span>
             </a>
             <a class="fchip" data-link="resume" aria-label="Resume">
-              <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false" width="20" height="20"><path d="M212.24,83.76l-56-56A6,6,0,0,0,152,26H56A14,14,0,0,0,42,40V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V88A6,6,0,0,0,212.24,83.76ZM158,46.48,193.52,82H158ZM200,218H56a2,2,0,0,1-2-2V40a2,2,0,0,1,2-2h90V88a6,6,0,0,0,6,6h50V216A2,2,0,0,1,200,218Zm-34-82a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,136Zm0,32a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,168Z"/></svg>
+              <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false" width="20" height="20"><path stroke="currentColor" stroke-width="7" stroke-linejoin="round" d="M212.24,83.76l-56-56A6,6,0,0,0,152,26H56A14,14,0,0,0,42,40V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V88A6,6,0,0,0,212.24,83.76ZM158,46.48,193.52,82H158ZM200,218H56a2,2,0,0,1-2-2V40a2,2,0,0,1,2-2h90V88a6,6,0,0,0,6,6h50V216A2,2,0,0,1,200,218Zm-34-82a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,136Zm0,32a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,168Z"/></svg>
             </a>
           </div>
         </div>
+
+        <!-- A little globe beside you (js/foot-globe.js): a toy from your set,
+             built and lit like you, no words. Come close and it spins once;
+             click and the map of where visitors have come from opens
+             (js/pins.js). The flat drawing is for when there's no WebGL. -->
+        <button class="foot__globe" type="button" aria-haspopup="dialog" aria-label="Where are you visiting from? Drop a pin on the map" data-pins-open>
+          <canvas class="foot__globe-3d" aria-hidden="true" data-pins-art></canvas>
+          <svg class="foot__globe-flat" aria-hidden="true" viewBox="0 0 40 52"><path d="M12 6a16 16 0 0 0 0 30" fill="none" stroke="#CDA982" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="21" r="13" fill="#AFC4C3"/><path fill="#EFE4CD" d="M14 15c4-3 9-2 11 1s-1 6-4 6-3 4-6 3-4-7-1-10Zm13 8c3-1 5 1 4 4s-4 4-5 2 0-5 1-6Z"/><path d="M22 34v9" stroke="#CDA982" stroke-width="2.6"/><ellipse cx="22" cy="45" rx="8" ry="2.6" fill="#B8936A"/></svg>
+        <span class="foot__globe-say" aria-hidden="true">Drop a pin?</span></button>
 
         <!-- the little racket: hover and it swings; click and the game opens -->
         <button class="sig" type="button" aria-haspopup="dialog" data-open-rally>
@@ -250,11 +263,11 @@
       <div class="rally__card">
         <header class="rally__head">
           <h2 class="rally__title" id="rally-title">One quick rally?</h2>
-          <button class="rally__close" type="button" aria-label="Close the game" data-close>Close <span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg></span></button>
+          <button class="rally__close" type="button" aria-label="Close the game" data-close><span aria-hidden="true"><svg class="i-ph" width="1em" height="1em" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg></span></button>
         </header>
 
         <div class="rally__game" tabindex="-1" aria-describedby="rally-help" data-game>
-          <p class="rally__score" aria-label="Score">
+          <p class="rally__score visually-hidden" aria-label="Score">
             <span class="rally__side">You <b data-score-you>0</b></span>
             <span class="rally__to">to 21 · singles</span>
             <span class="rally__side rally__side--gs"><b data-score-gs>0</b> GS</span>
@@ -266,10 +279,6 @@
               <p class="rally__msg" role="status" aria-live="polite" data-msg></p>
               <button class="rally__paused" type="button" hidden data-paused>Paused · click to carry on</button>
             </div>
-            <div class="rally__panel" data-panel>
-              <p class="rally__panel-title" data-panel-title>You on the left, me on the right.</p>
-              <button class="rally__start" type="button" data-start>Play badminton</button>
-            </div>
           </div>
 
           <p class="rally__turn">Turn your phone sideways for a bigger court.</p>
@@ -277,12 +286,34 @@
             <button type="button" class="rally__hit" data-touch="swing">Hit</button>
           </div>
 
-          <p class="rally__keys" id="rally-help">
-            <span><kbd>Space</kbd> hit (and serve). You move on your own: just time it.</span>
-            <span><kbd>Esc</kbd> close</span>
-          </p>
+          <p class="rally__keys" id="rally-help" data-help>Press Space or click the court to play.</p>
         </div>
       </div>
+    </dialog>
+    <!-- Pins on a map (js/pins.js): drop a pin where you've come from. -->
+    <dialog class="pins" aria-labelledby="pins-title" data-pins>
+      <header class="pins__top">
+        <h2 class="pins__title" id="pins-title" tabindex="-1">Where are you visiting from?</h2>
+        <span class="pins__count" data-pins-count></span>
+        <button class="pins__x" type="button" aria-label="Close" data-pins-close><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      </header>
+      <div class="pins__map">
+        <canvas tabindex="0" aria-label="A world map with visitors' pins. Drag or use the arrow keys to move it, scroll or use plus and minus to zoom, and click your place (or press Enter for the middle of the view) to drop your pin." data-pins-map></canvas>
+        <span class="pins__label" aria-hidden="true" data-pins-tip></span>
+        <form class="pins__drop" hidden novalidate data-pins-form>
+          <label class="visually-hidden" for="pins-name">Your name</label>
+          <input class="pins__name" id="pins-name" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" enterkeyhint="done">
+          <button class="pins__go" type="submit" aria-label="Pin it"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 4.5v4a2 2 0 0 1-2 2H4M6.5 8 4 10.5 6.5 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </form>
+      </div>
+      <footer class="pins__bar">
+        <p class="pins__hint" role="status" aria-live="polite" data-pins-hint></p>
+        <span class="pins__coords" aria-hidden="true" data-pins-coords></span>
+        <span class="pins__zoom">
+          <button type="button" aria-label="Zoom out" data-zoom="out"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+          <button type="button" aria-label="Zoom in" data-zoom="in"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 4v8M4 8h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+        </span>
+      </footer>
     </dialog>
 </body>
 </html>

@@ -61,7 +61,7 @@
   margin: 0 auto;
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--t-display);
+  font-size: clamp(40px, 5.4vw, 92px);
   line-height: 1;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -205,7 +205,7 @@
 }
 
 /* =====================================================================
-   Toolset: a sentence, and a cursor that places the logos
+   Toolset: a sentence that comes into focus, then its logos pop in
    ===================================================================== */
 
 .kit {
@@ -241,75 +241,40 @@
 .chip > img,
 .chip > svg { display: block; width: 100%; height: 100%; }
 .chip__pad { padding: 10%; }
-.kit__cursor { display: none; }
 
-/* live: the sentence starts whole, without logos; when it comes into
-   view the cursors bring them in (js/about.js), and each logo's place opens
-   up as it arrives, pushing the words apart */
-.kit.is-live {
-  overflow: hidden; /* the cursors come in from beyond the edges */
+/* live: the lines wait in a blur and the logos' places are closed. When
+   the sentence comes into view (.is-in, js/about.js) each line comes into
+   focus in turn, rising a touch; then, in reading order, each logo's place
+   opens, pushing the words apart, and the logo pops into it */
+.kit.is-live .kit__row {
+  opacity: 0;
+  filter: blur(12px);
+  translate: 0 0.22em;
 }
-.kit.is-live .kit__stage { position: relative; }
-.kit.is-live .chip {
-  width: 0;
-  margin: 0;
-  transition: width 0.55s var(--ease-out), margin 0.55s var(--ease-out);
+.kit.is-in .kit__row {
+  opacity: 1;
+  filter: blur(0);
+  translate: 0 0;
+  transition:
+    opacity 0.6s ease calc(var(--r, 0) * 0.14s),
+    filter 0.8s var(--ease-out) calc(var(--r, 0) * 0.14s),
+    translate 0.9s var(--ease-out) calc(var(--r, 0) * 0.14s);
 }
-.kit.is-live .chip.is-open {
+.kit.is-live .chip { width: 0; margin: 0; }
+.kit.is-in .chip {
   width: 1.08em;
   margin: 0 0.16em 0 0.04em;
+  transition:
+    width 0.5s var(--ease-out) calc(1s + var(--c, 0) * 0.1s),
+    margin 0.5s var(--ease-out) calc(1s + var(--c, 0) * 0.1s);
 }
-.kit.is-live .chip > * { opacity: 0; transform: scale(0.6); }
-.kit.is-live .chip.is-in > * {
+.kit.is-live .chip > * { opacity: 0; transform: scale(0.35); }
+.kit.is-in .chip > * {
   opacity: 1;
   transform: none;
-  transition: opacity 0.2s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-/* a logo on its way, in a cursor's hand */
-.kit__fly {
-  position: absolute;
-  z-index: 5;
-  left: 0;
-  top: 0;
-  width: var(--chip, 44px);
-  height: var(--chip, 44px);
-  pointer-events: none;
-  filter: drop-shadow(0 10px 12px rgba(60, 34, 20, 0.3));
-  will-change: transform;
-}
-.kit__fly > img,
-.kit__fly > svg { display: block; width: 100%; height: 100%; }
-
-/* the cursors: like collaborators' in a design file */
-.kit.is-live .kit__cursor {
-  display: block;
-  position: absolute;
-  z-index: 6;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
-}
-.kit__cursor svg { display: block; width: 26px; height: 26px; filter: drop-shadow(0 3px 4px rgba(36, 34, 31, 0.25)); }
-.kit__cursor b {
-  position: absolute;
-  left: 20px;
-  top: 22px;
-  padding: 4px 9px;
-  border-radius: 6px 999px 999px 999px;
-  background: var(--terra);
-  color: var(--white);
-  font: 600 12px/1 var(--text);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-.kit__cursor--b b { background: var(--ink); color: var(--paper); }
-.kit__cursor--c b { background: var(--sand); color: var(--ink); }
-
-@media (max-width: 760px) {
-  .kit__cursor svg { width: 22px; height: 22px; }
-  .kit__cursor b { font-size: var(--t-label); left: 17px; top: 19px; }
+  transition:
+    opacity 0.25s ease calc(1.14s + var(--c, 0) * 0.1s),
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) calc(1.14s + var(--c, 0) * 0.1s);
 }
 
 /* =====================================================================
@@ -378,6 +343,18 @@
   text-align: left;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
+  /* a soft shadow under each tile; the tile itself never moves */
+  box-shadow: 0 1px 2px rgba(60, 40, 28, 0.06), 0 18px 40px -28px rgba(60, 40, 28, 0.45);
+}
+/* a fine light edge, like the rim of glass, over every tile */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  pointer-events: none;
 }
 button.tile { cursor: pointer; }
 .tile:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
@@ -400,11 +377,12 @@ button.tile { cursor: pointer; }
   z-index: 2;
   left: clamp(14px, 1.6vw, 20px);
   bottom: clamp(12px, 1.4vw, 16px);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--t-small);
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.01em;
   color: #FBF9F5;
+  text-shadow: 0 1px 10px rgba(20, 18, 16, 0.45);
   opacity: 0;
   translate: 0 4px;
   transition: opacity 0.3s ease, translate 0.4s var(--ease-out);
@@ -414,7 +392,7 @@ button.tile { cursor: pointer; }
   position: absolute;
   inset: 55% 0 0;
   z-index: 1;
-  background: linear-gradient(to top, rgba(20, 18, 16, 0.45), transparent);
+  background: linear-gradient(to top, rgba(20, 18, 16, 0.5), transparent);
   opacity: 0;
   transition: opacity 0.3s ease;
 }

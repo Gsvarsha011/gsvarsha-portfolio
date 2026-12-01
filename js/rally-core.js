@@ -414,16 +414,18 @@
   /* ---------- GS ---------- */
 
   // Difficulty. Your legs move on their own, so the game is all timing.
-  // GS's error rate is fixed (about one shot in seven). How often it wins is
+  // GS's error rate is fixed (about one shot in twenty-five). How often it wins is
   // set mostly by SHORT_LIFT (how often it leaves you a smash), then SHARP,
   // SMASH_GS and its speed. Tuned with tools/rally-sim.cjs: at a typical
-  // human timing spread (±50 ms) GS wins about 51% of rallies and 55% of
-  // games. More SHORT_LIFT makes GS easier to beat.
-  const MISTAKE = 0.14;
+  // human timing spread (±50 ms) GS wins about half the rallies and games,
+  // and you smash about three times for every four of GS's (its lifts fall
+  // short, leaving you one, about a third of the time; it rarely gives away
+  // points otherwise). More SHORT_LIFT makes GS easier to beat.
+  const MISTAKE = 0.04;
   const SHARP = 0.45;       // how often GS goes for a winner
   const GS_SPEED = 1;       // GS's top speed and read, relative to yours
   const SMASH_GS = 0.5;     // how often GS takes a smash when one is on
-  const SHORT_LIFT = 0.225; // how often GS's lift or clear falls short (smash it!)
+  const SHORT_LIFT = 0.32;  // how often GS's lift or clear falls short (smash it!)
   function rollMistake(g) {
     if (g.rand() > MISTAKE) return null;
     const r = g.rand();
@@ -563,7 +565,8 @@
         if (!me.plan.leave) {
           me.plan.at = g.t + me.plan.t; // when to hit, for the curious
           // the legs only leave the floor when the jump sets up a smash
-          me.plan.jumpAt = me.plan.jumpH && canSmash(you, me.plan.kind, me.plan.cx, C.GROUND - me.plan.hy) ? me.plan.at - 0.24 : null;
+          me.plan.smash = !!me.plan.jumpH && canSmash(you, me.plan.kind, me.plan.cx, C.GROUND - me.plan.hy);
+          me.plan.jumpAt = me.plan.smash ? me.plan.at - 0.24 : null;
         }
       }
       if (!me.plan.leave) {
